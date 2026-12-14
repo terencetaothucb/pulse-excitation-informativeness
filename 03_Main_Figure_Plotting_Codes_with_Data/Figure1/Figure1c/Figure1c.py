@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 """
-Figure 1c for PulseBat-combo: phi-SOH scatter plots at SOC 25%, 50%, and 75%.
+Figure 1c: phi-SOH scatter plots at SOC 25%, 50%, and 75%.
 """
 
 from __future__ import annotations
@@ -24,8 +24,8 @@ from matplotlib.ticker import FormatStrFormatter
 from openpyxl import load_workbook
 
 
-ROOT = Path(r"E:\Datasets\PulseBat_combo\Figure1\Figure1c")
-FEATURE_ROOT = Path(r"E:\Datasets\PulseBat\PulseBat_Fig\Figure2\Fts-For-Model")
+ROOT = Path(__file__).resolve().parent
+FEATURE_ROOT = ROOT.parents[2] / "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables"
 
 FIG_W_CM = 8.5
 FIG_H_CM = 6.51
@@ -37,11 +37,11 @@ SOC_SHEETS = [
 ]
 
 CRATES = [
-    ("0.5C", "Hyst_M3_0.5C"),
-    ("1.0C", "Hyst_M3_1C"),
-    ("1.5C", "Hyst_M3_1.5C"),
-    ("2.0C", "Hyst_M3_2C"),
-    ("2.5C", "Hyst_M3_2.5C"),
+    ("0.5C", "Fai_0.5C"),
+    ("1.0C", "Fai_1C"),
+    ("1.5C", "Fai_1.5C"),
+    ("2.0C", "Fai_2C"),
+    ("2.5C", "Fai_2.5C"),
 ]
 
 # Keep these colors aligned with Figure1a.py default_groups().

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 """
-Figure 3f for PulseBat-combo.
+Figure 3f.
 
 Feature-importance distributions for the selected C-rate at SOC=25%, 50%,
 and 75% under 5000 ms combo-pulse conditions.
@@ -26,8 +26,8 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter
 
 
-ROOT = Path(r"E:\Datasets\PulseBat_combo")
-SOURCE_CSV = ROOT / "Figure3" / "Figure3e" / "Figure3e_linear_featimp_points.csv"
+ROOT = Path(__file__).resolve().parent
+SOURCE_CSV = ROOT.parent / "Figure3e" / "Figure3e_linear_featimp_points.csv"
 FIG_W_CM = 4.55
 FIG_H_CM = 3.62
 DPI = 600
@@ -265,10 +265,10 @@ def plot(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Draw PulseBat-combo Figure3f.")
+    parser = argparse.ArgumentParser(description="Draw Figure3f.")
     parser.add_argument("--source_csv", type=str, default=str(SOURCE_CSV))
     parser.add_argument("--out_dir", type=str, default=str(Path(__file__).resolve().parent))
-    parser.add_argument("--crate", type=str, default="all", help="C-rate to draw, or 'all'.")
+    parser.add_argument("--crate", type=str, default="2.5C", help="C-rate to draw, or 'all'.")
     parser.add_argument("--fig_w_cm", type=float, default=FIG_W_CM)
     parser.add_argument("--fig_h_cm", type=float, default=FIG_H_CM)
     parser.add_argument("--dpi", type=int, default=DPI)

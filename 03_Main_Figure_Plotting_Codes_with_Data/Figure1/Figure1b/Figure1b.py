@@ -1,14 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-"""
-Figure 1b for PulseBat-combo: compact protocol table.
-
-The table summarizes the pulse protocol values used in the combo paper:
-C-rate, pulse width, and SOC levels.  The visual style follows the existing
-PulseBat figure family: Arial text, dark outer frame, thin internal rules,
-and restrained scientific colors.
-"""
+"""Figure 1b. Pulse rates, widths and SOC levels."""
 
 from __future__ import annotations
 

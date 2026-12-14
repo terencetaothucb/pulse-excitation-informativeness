@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 """
-Figure 2d for PulseBat-combo.
+Figure 2d.
 
 68Ah LFP single-pulse linear-model MAE versus SOC.
 Panels are pulse widths of 50, 500, 3000, and 5000 ms.
@@ -25,7 +25,6 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter
 
 
-RESULTS_ROOT = Path(r"G:\gpu_combo_all_single\Results_single_feature")
 FIG_W_CM = 13.14
 FIG_H_CM = 2.0
 DPI = 600
@@ -249,8 +248,8 @@ def plot(records: Sequence[MaeRecord], out_dir: Path, fig_w_cm: float, fig_h_cm:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Draw PulseBat-combo Figure2d.")
-    parser.add_argument("--results_root", type=str, default=str(RESULTS_ROOT))
+    parser = argparse.ArgumentParser(description="Draw Figure2d.")
+    parser.add_argument("--results_root", type=Path, help="Complete run directory. Defaults to the included CSV.")
     parser.add_argument("--out_dir", type=str, default=str(Path(__file__).resolve().parent))
     parser.add_argument("--fig_w_cm", type=float, default=FIG_W_CM)
     parser.add_argument("--fig_h_cm", type=float, default=FIG_H_CM)
@@ -258,11 +257,11 @@ def main() -> int:
     args = parser.parse_args()
 
     out_dir = Path(args.out_dir)
-    results_root = Path(args.results_root)
-    if results_root.exists():
+    results_root = args.results_root
+    if results_root is not None:
         records = load_records(results_root)
     else:
-        records = load_cached_records(out_dir / "Figure2d_linear_mae_vs_soc.csv")
+        records = load_cached_records(Path(__file__).resolve().parent / "Figure2d_linear_mae_vs_soc.csv")
     plot(records, out_dir, float(args.fig_w_cm), float(args.fig_h_cm), int(args.dpi))
     return 0
 

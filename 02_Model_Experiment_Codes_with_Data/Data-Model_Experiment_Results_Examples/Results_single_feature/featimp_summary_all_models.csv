@@ -1,0 +1,8 @@
+case_name,feature_tag,feature_name,model,feature,importance_median,importance_std,importance_mean
+single__fai_irrev_0.5C,single__fai_irrev_0.5C,single__fai_irrev_0.5C,linear,fai_irrev_0.5C,0.03506035655781884,0.0016555575424571803,0.03427554211029696
+single__fai_irrev_0.5C,single__fai_irrev_0.5C,single__fai_irrev_0.5C,rf,fai_irrev_0.5C,1.0,0.0,1.0
+single__fai_irrev_0.5C,single__fai_irrev_0.5C,single__fai_irrev_0.5C,xgb,fai_irrev_0.5C,0.00012002924631815404,5.282751196245159e-06,0.00011797295155702159
+single__fai_irrev_0.5C,single__fai_irrev_0.5C,single__fai_irrev_0.5C,gpr,fai_irrev_0.5C,0.023289742514425924,0.005850566104715283,0.026543805797662096
+single__fai_irrev_0.5C,single__fai_irrev_0.5C,single__fai_irrev_0.5C,mlp,fai_irrev_0.5C,0.026000367125767292,0.006068440137925115,0.028173700111122402
+single__fai_irrev_0.5C,single__fai_irrev_0.5C,single__fai_irrev_0.5C,transformer,fai_irrev_0.5C,0.02612308567955381,0.005118895663639052,0.028215443602365164
+single__fai_irrev_0.5C,single__fai_irrev_0.5C,single__fai_irrev_0.5C,informer,fai_irrev_0.5C,0.02532181956336612,0.004885646236391576,0.028045132770780537

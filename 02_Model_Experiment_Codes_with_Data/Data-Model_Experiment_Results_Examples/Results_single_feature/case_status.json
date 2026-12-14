@@ -1,0 +1,10 @@
+{
+  "case_name": "single__fai_irrev_0.5C",
+  "feature_tag": "single__fai_irrev_0.5C",
+  "feature_name": "single__fai_irrev_0.5C",
+  "material": "20Ah LFP",
+  "status": "completed",
+  "reason": "All requested model/seed runs completed.",
+  "run_dir": "02_Model_Experiment_Codes_with_Data/Data-Model_Experiment_Results_Examples/Results_single_feature",
+  "successful_metric_rows": 21
+}

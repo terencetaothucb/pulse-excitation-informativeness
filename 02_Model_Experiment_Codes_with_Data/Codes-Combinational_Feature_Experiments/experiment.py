@@ -1,26 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-Run the LFP combinational-feature experiment matrix for `fai_irrev`-style
-features.
-
-1. SOC as y-axis, pulse width as x-axis, C-rate groups as the third axis.
-2. SOC as y-axis, pulse amplitude as x-axis, width groups as the third axis.
-3. Pulse amplitude as y-axis, pulse width as x-axis, SOC groups as the third axis.
-
-SLURM array parallelization:
-- Each array task runs ONE (material, part_idx).
-- Let:
-    P = PARTS_PER_MATERIAL
-    M = number of materials
-  Then:
-    total_tasks = M * P
-
-Outputs:
-- Experiment 1 saved under ./Results_exp1_soc_width/<timestamp>__<material>__<case_name>/
-- Experiment 2 saved under ./Results_exp2_soc_crate/<timestamp>__<material>__<case_name>/
-- Experiment 3 saved under ./Results_exp3_crate_width/<timestamp>__<material>__<case_name>/
-"""
+"""Combine pulse features across C-rates, widths or SOC levels."""
 
 import math
 import os
@@ -34,15 +14,15 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 warnings.filterwarnings("ignore")
 
 THIS_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(THIS_DIR))
+sys.path.insert(0, str(THIS_DIR.parent))
 
-import model as bench  # noqa: E402
+import model as bench
 
 
 DEFAULT_LFP_MATERIALS = ["20Ah LFP", "35Ah LFP", "68Ah LFP"]
 VALID_SOCS_BY_MATERIAL = {
     "20Ah LFP": list(range(5, 80, 5)),
-    "35Ah LFP": list(range(5, 85, 5)),
+    "35Ah LFP": list(range(5, 85 if os.getenv("FIGURE4_GRID") == "1" else 80, 5)),
     "68Ah LFP": list(range(5, 80, 5)),
 }
 EXPERIMENT_RESULT_DIRS = {
@@ -112,7 +92,7 @@ def _get_full_socs() -> List[int]:
                 out.append(int(value))
         if out:
             return out
-    return [int(value) for value in getattr(bench, "FULL_SOC_LEVELS", list(range(5, 95, 5)))]
+    return sorted(set().union(*VALID_SOCS_BY_MATERIAL.values()))
 
 
 def _get_soc_groups_axis() -> List[int]:
@@ -151,7 +131,7 @@ def _resolve_data_root() -> Path:
 
     cfg = dict(bench.CONFIG)
     cfg["data_root"] = None
-    project_root = bench.find_project_root(THIS_DIR)
+    project_root = THIS_DIR.parent.parent
     return bench.resolve_data_root(cfg, project_root)
 
 
@@ -217,8 +197,6 @@ def _result_root_for_experiment(result_base_dir: Path, experiment_name: str) -> 
 
 def _build_grid_feature_spec(
     name: str,
-    feature_family: str,
-    family_aliases: Sequence[str],
     widths_ms: Sequence[int],
     socs: Sequence[int],
     c_rates: Sequence[str],
@@ -226,15 +204,11 @@ def _build_grid_feature_spec(
     spec = dict(
         mode="grid_family",
         name=name,
-        feature_family=feature_family,
         widths_ms=[int(value) for value in widths_ms],
         socs=[int(value) for value in socs],
         c_rates=[_normalize_crate(value) for value in c_rates],
         merge_keys=["Qn", "Q"],
     )
-    aliases = [str(alias).strip() for alias in family_aliases if str(alias).strip()]
-    if aliases:
-        spec["family_aliases"] = aliases
     return spec
 
 
@@ -293,11 +267,9 @@ def _experiment_case_counts(cases: Iterable[Dict[str, Any]]) -> Dict[str, int]:
 def build_cases(material: str) -> List[Dict[str, Any]]:
     result_base_dir = Path(_env_str("RESULT_BASE_DIR", str(THIS_DIR))).expanduser().resolve()
 
-    feature_family = _env_str("FEATURE_FAMILY", "fai_irrev")
-    family_aliases = _env_list("FEATURE_FAMILY_ALIASES")
 
     widths = _get_widths()
-    full_socs = list(VALID_SOCS_BY_MATERIAL.get(material, _get_full_socs()))
+    full_socs = _filtered_group(_get_full_socs(), VALID_SOCS_BY_MATERIAL[material])
     soc_axis_to_70 = _get_soc_groups_axis()
     crates = _get_crates()
     experiments = set(_get_experiments())
@@ -320,8 +292,6 @@ def build_cases(material: str) -> List[Dict[str, Any]]:
                     cfg["selected_c_rate_group"] = group_name
                     cfg["feature_spec"] = _build_grid_feature_spec(
                         name=case_name,
-                        feature_family=feature_family,
-                        family_aliases=family_aliases,
                         widths_ms=[width],
                         socs=[soc],
                         c_rates=crate_values,
@@ -347,8 +317,6 @@ def build_cases(material: str) -> List[Dict[str, Any]]:
                     cfg["selected_width_group"] = group_name
                     cfg["feature_spec"] = _build_grid_feature_spec(
                         name=case_name,
-                        feature_family=feature_family,
-                        family_aliases=family_aliases,
                         widths_ms=filtered_widths,
                         socs=[soc],
                         c_rates=[crate],
@@ -377,8 +345,6 @@ def build_cases(material: str) -> List[Dict[str, Any]]:
                     cfg["selected_soc_group"] = group_name
                     cfg["feature_spec"] = _build_grid_feature_spec(
                         name=case_name,
-                        feature_family=feature_family,
-                        family_aliases=family_aliases,
                         widths_ms=[width],
                         socs=soc_values,
                         c_rates=[crate],
@@ -433,8 +399,6 @@ def main() -> None:
     print("[INFO] GRID_SOCS         : {}".format(_get_full_socs()))
     print("[INFO] GRID_SOCS_TO_70   : {}".format(_get_soc_groups_axis()))
     print("[INFO] GRID_CRATES       : {}".format(_get_crates()))
-    print("[INFO] FEATURE_FAMILY    : {}".format(_env_str("FEATURE_FAMILY", "fai_irrev")))
-    print("[INFO] FEATURE_ALIASES   : {}".format(_env_list("FEATURE_FAMILY_ALIASES")))
     print("[INFO] TASK_ID           : {}/{}".format(task_id, total_tasks - 1))
     print("[INFO] SELECTED material : {} (mat_idx={})".format(material, mat_idx))
     print("[INFO] PART              : {}/{} | slice=({}:{}) / total_cases={}".format(part_idx, parts_per_material, start, end, total_cases))

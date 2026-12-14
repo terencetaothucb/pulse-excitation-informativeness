@@ -21,8 +21,8 @@ from matplotlib.colors import Normalize
 from openpyxl import load_workbook
 
 
-ROOT = Path(r"E:\Datasets\PulseBat_combo\Figure1\Figure1d")
-FEATURE_ROOT = Path(r"E:\Datasets\PulseBat\PulseBat_Fig\Figure2\Fts-For-Model")
+ROOT = Path(__file__).resolve().parent
+FEATURE_ROOT = ROOT.parents[2] / "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables"
 
 FIG_W_CM = 5.0
 FIG_H_CM = 6.51
@@ -40,11 +40,11 @@ CAPACITIES = [
 ]
 
 CRATES = [
-    ("0.5C", "Hyst_M3_0.5C"),
-    ("1.0C", "Hyst_M3_1C"),
-    ("1.5C", "Hyst_M3_1.5C"),
-    ("2.0C", "Hyst_M3_2C"),
-    ("2.5C", "Hyst_M3_2.5C"),
+    ("0.5C", "Fai_0.5C"),
+    ("1.0C", "Fai_1C"),
+    ("1.5C", "Fai_1.5C"),
+    ("2.0C", "Fai_2C"),
+    ("2.5C", "Fai_2.5C"),
 ]
 
 GRID_EDGE_COLOR = "#0A2F42"
@@ -288,7 +288,7 @@ def plot(records: Sequence[CorrelationRecord], out_dir: Path, fig_w_cm: float, f
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Plot Figure1d SOC-wise Spearman rho square heatmaps.")
+    parser = argparse.ArgumentParser(description="Plot Figure1d SOC-wise Spearman rank correlation square heatmaps.")
     parser.add_argument("--out_dir", type=str, default=str(ROOT))
     parser.add_argument("--fig_w_cm", type=float, default=FIG_W_CM)
     parser.add_argument("--fig_h_cm", type=float, default=FIG_H_CM)

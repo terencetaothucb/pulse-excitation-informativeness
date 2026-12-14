@@ -1,0 +1,10 @@
+{
+  "case_name": "exp1__SOC05_W30_all_crates_05_10_15_20_25",
+  "feature_tag": "exp1__SOC05_W30_all_crates_05_10_15_20_25",
+  "feature_name": "exp1__SOC05_W30_all_crates_05_10_15_20_25",
+  "material": "20Ah LFP",
+  "status": "completed",
+  "reason": "All requested model/seed runs completed.",
+  "run_dir": "02_Model_Experiment_Codes_with_Data/Data-Model_Experiment_Results_Examples/Results_exp1_soc_width",
+  "successful_metric_rows": 21
+}

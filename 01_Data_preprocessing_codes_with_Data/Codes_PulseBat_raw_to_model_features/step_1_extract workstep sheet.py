@@ -1,56 +1,72 @@
-# This code extracts the '工步层' or the workstep layer from raw data file.
-
-# A single raw data file can be very large, with dozens of MB, depending on the measurement requirement.
-# Processing tools such as Pandas package and Microsoft Office have limited speed in loading files.
-# Several minutes needed for loading a whole complete raw data file once.
-# All turning point features used in this article can be found in the workstep layer.
-# Therefore, there is no need to read the '记录层' or the record layers with ultra large file size.
-# Here, this code extract the '工步层' or the workstep layer from raw data file, shorting the time consumption for subsequent processing steps.
-
-# For future research focusing on time-series ML methods, the '记录层' or the record layers are still needed.
-
+"""Extract each LFP workstep sheet once, retaining the original input files."""
 import os
-import pandas as pd
+from pathlib import Path
+import re
+from io import BytesIO
+from posixpath import normpath, join
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
 
-# Replace according to battery type !!!
-cap_mat = '10Ah LMO'
-# Replace according to your file path !!!
-# Create the folder manually in advance !!!
-source_folder = 'D:/BaiduSyncdisk/实验数据集合/力景数据代码上传/' + 'RawData All/' + cap_mat + '/'
-# Replace according to your file path !!!
-# Create the folder manually in advance !!!
-save_folder = 'D:/BaiduSyncdisk/实验数据集合/力景数据代码上传/' + 'ProcessingData All/' + 'step_1_extract workstep sheet/' + cap_mat + '/'
+from openpyxl import Workbook, load_workbook
 
-# Specify the worksheet to extract.
-# '工步层' means the workstep layer.
-# This code need to be edited when we want to extract the '记录层' or the record layers.
-sheet_name = '工步层'
-# In case you want to extract other layers and you do not know how to type in Chinese letters, you can use sheet index rather than sheet name.
-# For example, sheet_name = 2 to extract the workstep layer or sheet_name = 6 to extract the first record layer.
 
-# ONLY files in .xlsx format will be read in.
-# Temporary files in .xlsx format will NOT be read in.
-xlsx_files = [f for f in os.listdir(source_folder) if f.endswith('.xlsx') and not f.startswith('~$')]
-xlsx_file_num = len(xlsx_files)
+def workbook_signature(path):
+    """Compare the member names, uncompressed lengths and CRCs in the Excel ZIP."""
+    with ZipFile(path) as book:
+        return sorted((entry.filename, entry.file_size, entry.CRC) for entry in book.infolist())
 
-i = 0
 
-for f in xlsx_files:
-    # Progress bar
-    # This process may be very time consuming.
-    # Please be patient.
-    i = i + 1
-    print(str(i) + '/' + str(xlsx_file_num) + ' ' + f + ' processing')
+def first_parts(folder):
+    seen = {}
+    for path in sorted(folder.glob("LFP_*_Part_1-*.xlsx")):
+        name = re.sub(r"\(\d+\)\.xlsx$", ".xlsx", path.name)
+        if name in seen:
+            if workbook_signature(path) != workbook_signature(seen[name]):
+                raise ValueError(f"Conflicting copies: {path} and {seen[name]}")
+            continue
+        seen[name] = path
+    if not seen:
+        raise FileNotFoundError(f"No LFP first-part workbooks in {folder}")
+    return seen
 
-    # Sometimes the raw data is split into 2 parts due to the ultra long measurement time and ultra large file size.
-    # In this case, the workstep layer will be placed in the first part.
-    # Only several record layers will be placed in the second part.
-    # Here, only the first part will be read in, ensuring 1 extracted workstep layer file corresponds to 1 battery cell.
-    if f.split('_')[8].split('-')[0] == '1':
-        # Read in & extract
-        data = pd.read_excel(source_folder + f, sheet_name=sheet_name)
-        # Save
-        data.to_excel(save_folder + f, index = False)
 
-# Progress bar
-print('Finished.')
+def extract(source, destination):
+    # Skip the large time-series sheets.
+    compact = BytesIO()
+    with ZipFile(source) as raw, ZipFile(compact, "w") as subset:
+        sheets = ET.fromstring(raw.read("xl/workbook.xml"))
+        sheet = sheets.find(".//{*}sheet[@name='工步层']")
+        if sheet is None:
+            raise ValueError(f"Missing workstep sheet in {source}")
+        sheet_id = sheet.attrib["{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"]
+        rels = ET.fromstring(raw.read("xl/_rels/workbook.xml.rels"))
+        target = rels.find(f"{{*}}Relationship[@Id='{sheet_id}']").attrib["Target"]
+        worksteps = normpath(join("xl", target)).lstrip("/")
+        for name in raw.namelist():
+            if name.startswith("xl/worksheets/") and name != worksteps:
+                continue
+            subset.writestr(name, raw.read(name))
+    compact.seek(0)
+    book = load_workbook(compact, read_only=True, data_only=True, keep_links=False)
+    try:
+        output = Workbook(write_only=True)
+        target = output.create_sheet("worksteps")
+        for row in book["工步层"].values:
+            target.append(row)
+        output.save(destination)
+    finally:
+        book.close()
+
+
+if __name__ == "__main__":
+    material = os.environ.get("LFP_FORMAT", "20Ah LFP")
+    if material not in ("20Ah LFP", "35Ah LFP", "68Ah LFP"):
+        raise ValueError("LFP_FORMAT must be 20Ah LFP, 35Ah LFP or 68Ah LFP")
+    data = Path(__file__).resolve().parents[2] / "Data"
+    raw_root = Path(os.environ.get("LFP_RAW_ROOT", data / "01_RawData_LFP"))
+    files = first_parts(raw_root / material)
+    folder = data / "step1" / material
+    folder.mkdir(parents=True, exist_ok=True)
+    for i, (name, path) in enumerate(files.items(), 1):
+        print(f"{i}/{len(files)} {name}")
+        extract(path, folder / name)

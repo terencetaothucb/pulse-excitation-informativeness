@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 """
-Figure 3a for PulseBat-combo.
+Figure 3a.
 
 20Ah LFP combo-pulse linear-model MAE versus SOC.
 Panels are pulse widths of 50, 500, 3000, and 5000 ms.
@@ -24,7 +24,6 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter
 
 
-RESULTS_ROOT = Path(r"G:\Experiment_Output\gpu_combo_all\Results_exp1_soc_width")
 FIG_W_CM = 13.65
 FIG_H_CM = 2.0
 DPI = 600
@@ -293,8 +292,8 @@ def plot_colorbar(out_dir: Path, dpi: int) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Draw PulseBat-combo Figure3a.")
-    parser.add_argument("--results_root", type=str, default=str(RESULTS_ROOT))
+    parser = argparse.ArgumentParser(description="Draw Figure3a.")
+    parser.add_argument("--results_root", type=Path, help="Complete run directory. Defaults to the included CSV.")
     parser.add_argument("--out_dir", type=str, default=str(Path(__file__).resolve().parent))
     parser.add_argument("--fig_w_cm", type=float, default=FIG_W_CM)
     parser.add_argument("--fig_h_cm", type=float, default=FIG_H_CM)
@@ -302,11 +301,11 @@ def main() -> int:
     args = parser.parse_args()
 
     out_dir = Path(args.out_dir)
-    results_root = Path(args.results_root)
-    if results_root.exists():
+    results_root = args.results_root
+    if results_root is not None:
         records = load_records(results_root)
     else:
-        records = load_cached_records(out_dir / "Figure3a_linear_combo_mae_vs_soc.csv")
+        records = load_cached_records(Path(__file__).resolve().parent / "Figure3a_linear_combo_mae_vs_soc.csv")
     plot(records, out_dir, float(args.fig_w_cm), float(args.fig_h_cm), int(args.dpi))
     plot_colorbar(out_dir, int(args.dpi))
     return 0

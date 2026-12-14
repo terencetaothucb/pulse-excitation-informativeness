@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 """
-Figure 3d for PulseBat-combo.
+Figure 3d.
 
 68Ah LFP contour maps of the difference in MAE between combinational-pulse
 features and the corresponding mean single-pulse features.
@@ -25,8 +25,8 @@ from matplotlib.colors import BoundaryNorm, LinearSegmentedColormap
 from matplotlib.ticker import FormatStrFormatter
 
 
-ROOT = Path(r"E:\Datasets\PulseBat_combo")
-SOURCE_CSV = ROOT / "Figure3" / "Figure3c_old" / "Figure3c_combo_minus_single_mae.csv"
+ROOT = Path(__file__).resolve().parent
+SOURCE_CSV = ROOT / "Figure3d_combo_minus_single_mae.csv"
 FIG_W_CM = 13.43
 FIG_H_CM = 2.85
 DPI = 600
@@ -96,9 +96,9 @@ def load_records(csv_path: Path, capacity: str) -> List[DeltaRecord]:
                 width_ms=int(row["width_ms"]),
                 soc=int(row["soc_%"]),
                 group=row["group"].strip(),
-                combo_mae=float(row["combo_mae_%"]) / 100.0,
-                single_mean_mae=float(row["single_mean_mae_%"]) / 100.0,
-                delta_mae=float(row["delta_mae_%"]) / 100.0,
+                combo_mae=float(row["combo_mae"]),
+                single_mean_mae=float(row["single_mean_mae"]),
+                delta_mae=float(row["delta_mae"]),
             ))
     if not records:
         raise RuntimeError(f"No {capacity} records found in {csv_path}.")
@@ -221,7 +221,7 @@ def plot(records: Sequence[DeltaRecord], out_dir: Path, fig_w_cm: float, fig_h_c
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Draw PulseBat-combo Figure3d contour panel.")
+    parser = argparse.ArgumentParser(description="Draw Figure3d contour panel.")
     parser.add_argument("--source_csv", type=str, default=str(SOURCE_CSV))
     parser.add_argument("--out_dir", type=str, default=str(Path(__file__).resolve().parent))
     parser.add_argument("--fig_w_cm", type=float, default=FIG_W_CM)

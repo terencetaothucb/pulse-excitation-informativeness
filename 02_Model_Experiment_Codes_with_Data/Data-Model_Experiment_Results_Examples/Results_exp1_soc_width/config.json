@@ -1,0 +1,83 @@
+{
+  "data_root": null,
+  "material": "20Ah LFP",
+  "label_col": "SOH",
+  "feature_spec": {
+    "mode": "grid_family",
+    "name": "exp1__SOC05_W30_all_crates_05_10_15_20_25",
+    "widths_ms": [
+      30
+    ],
+    "socs": [
+      5
+    ],
+    "c_rates": [
+      "0.5C",
+      "1C",
+      "1.5C",
+      "2C",
+      "2.5C"
+    ],
+    "merge_keys": [
+      "Qn",
+      "Q"
+    ]
+  },
+  "test_size": 0.2,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "models": [
+    "linear",
+    "rf",
+    "xgb",
+    "gpr",
+    "mlp",
+    "transformer",
+    "informer"
+  ],
+  "standardize": true,
+  "perm_repeats": 10,
+  "topk_featimp": 50,
+  "torch_device": "auto",
+  "torch_epochs": 200,
+  "torch_batch_size": 64,
+  "torch_lr": 0.001,
+  "torch_weight_decay": 1e-06,
+  "torch_patience": 30,
+  "torch_seed_offset": 12345,
+  "out_dir": "02_Model_Experiment_Codes_with_Data/Data-Model_Experiment_Results_Examples",
+  "show_progress": false,
+  "experiment_name": "soc_width",
+  "case_name": "exp1__SOC05_W30_all_crates_05_10_15_20_25",
+  "axis_x": "pulse_width",
+  "axis_y": "soc",
+  "selected_soc": 5,
+  "selected_width_ms": 30,
+  "selected_c_rate_group": "all_crates_05_10_15_20_25",
+  "project_root_resolved": ".",
+  "data_root_resolved": "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables",
+  "feature_spec_resolved": {
+    "mode": "grid_family",
+    "name": "exp1__SOC05_W30_all_crates_05_10_15_20_25",
+    "widths_ms": [
+      30
+    ],
+    "socs": [
+      5
+    ],
+    "c_rates": [
+      "0.5C",
+      "1C",
+      "1.5C",
+      "2C",
+      "2.5C"
+    ],
+    "merge_keys": [
+      "Qn",
+      "Q"
+    ]
+  }
+}

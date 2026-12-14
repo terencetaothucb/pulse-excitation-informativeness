@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 """
-Figure 3e for PulseBat-combo.
+Figure 3e.
 
 Linear-model feature importance for all-rate combo pulses at SOC=25%, 50%,
 and 75% under 5000 ms, plotting all 100 random-seed experiments for 20Ah
@@ -27,7 +27,6 @@ import numpy as np
 from matplotlib.ticker import FuncFormatter
 
 
-RESULTS_ROOT = Path(r"G:\Experiment_Output\gpu_combo_all\Results_exp1_soc_width")
 FIG_W_CM = 9.03
 FIG_H_CM = 3.93
 DPI = 600
@@ -303,8 +302,8 @@ def plot(records: Sequence[ImportanceRecord], out_dir: Path, fig_w_cm: float, fi
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Draw PulseBat-combo Figure3e.")
-    parser.add_argument("--results_root", type=str, default=str(RESULTS_ROOT))
+    parser = argparse.ArgumentParser(description="Draw Figure3e.")
+    parser.add_argument("--results_root", type=Path, help="Complete run directory. Defaults to the included CSV.")
     parser.add_argument("--out_dir", type=str, default=str(Path(__file__).resolve().parent))
     parser.add_argument("--fig_w_cm", type=float, default=FIG_W_CM)
     parser.add_argument("--fig_h_cm", type=float, default=FIG_H_CM)
@@ -312,11 +311,11 @@ def main() -> int:
     args = parser.parse_args()
 
     out_dir = Path(args.out_dir)
-    results_root = Path(args.results_root)
-    if results_root.exists():
+    results_root = args.results_root
+    if results_root is not None:
         records = load_records(results_root)
     else:
-        records = load_cached_records(out_dir / "Figure3e_linear_featimp_points.csv")
+        records = load_cached_records(Path(__file__).resolve().parent / "Figure3e_linear_featimp_points.csv")
     plot(records, out_dir, float(args.fig_w_cm), float(args.fig_h_cm), int(args.dpi))
     return 0
 

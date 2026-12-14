@@ -1,0 +1,10 @@
+{
+  "case_name": "exp2__SOC05_0p5C__all_widths",
+  "feature_tag": "exp2__SOC05_0p5C__all_widths",
+  "feature_name": "exp2__SOC05_0p5C__all_widths",
+  "material": "20Ah LFP",
+  "status": "completed",
+  "reason": "All requested model/seed runs completed.",
+  "run_dir": "02_Model_Experiment_Codes_with_Data/Data-Model_Experiment_Results_Examples/Results_exp2_soc_crate",
+  "successful_metric_rows": 21
+}

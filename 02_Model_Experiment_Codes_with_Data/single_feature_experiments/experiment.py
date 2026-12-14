@@ -1,18 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-Run single fai_irrev feature LFP experiments.
-
-Default matrix:
-- materials: 20Ah LFP, 35Ah LFP, 68Ah LFP
-- widths: model.WIDTHS_MS
-- SOC: 20Ah/68Ah -> 5..75, 35Ah -> 5..80
-- features: Fai_*C raw columns, reported as fai_irrev_*C
-
-SLURM array mapping:
-    task_id = material_index * PARTS_PER_MATERIAL + part_index
-Each task runs one chunk of that material's single-feature cases.
-"""
+"""Run single-pulse SOH experiments."""
 
 import csv
 import math
@@ -27,19 +15,18 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 warnings.filterwarnings("ignore")
 
 THIS_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(THIS_DIR))
+sys.path.insert(0, str(THIS_DIR.parent))
 
-import model as bench  # noqa: E402
+import model as bench
 
 
 DEFAULT_LFP_MATERIALS = ["20Ah LFP", "35Ah LFP", "68Ah LFP"]
 VALID_SOCS_BY_MATERIAL = {
     "20Ah LFP": list(range(5, 80, 5)),
-    "35Ah LFP": list(range(5, 85, 5)),
+    "35Ah LFP": list(range(5, 85 if os.getenv("FIGURE4_GRID") == "1" else 80, 5)),
     "68Ah LFP": list(range(5, 80, 5)),
 }
 
-DEFAULT_RAW_FEATURE_REGEX = r"^Fai_"
 
 
 def _env_int(name: str, default: int) -> int:
@@ -65,14 +52,12 @@ def _safe_name(value: Any) -> str:
 
 def _public_feature_name(feature: str) -> str:
     name = str(feature)
-    name = re.sub(r"(?i)^hyst[_ ]?m3(?=_)", "fai_irrev", name)
     name = re.sub(r"(?i)^fai(?=_)", "fai_irrev", name)
     return name
 
 
 def _raw_feature_name(feature: str) -> str:
     name = str(feature)
-    name = re.sub(r"(?i)^hyst[_ ]?m3(?=_)", "Fai", name)
     name = re.sub(r"(?i)^fai_irrev(?=_)", "Fai", name)
     name = re.sub(r"(?i)^phi_irrev(?=_)", "Fai", name)
     return name
@@ -115,7 +100,7 @@ def _resolve_data_root() -> Path:
 
     cfg = dict(bench.CONFIG)
     cfg["data_root"] = None
-    project_root = bench.find_project_root(THIS_DIR)
+    project_root = THIS_DIR.parent.parent
     return bench.resolve_data_root(cfg, project_root)
 
 
@@ -137,55 +122,6 @@ def _detect_materials(data_root: Path) -> List[str]:
     if not materials:
         raise RuntimeError("No LFP materials detected under {}.".format(data_root))
     return materials
-
-
-def _choose_feature_probe(materials: Sequence[str], widths: Sequence[int]) -> Tuple[str, int, int]:
-    material_env = _env_str("FEATURE_SOURCE_MATERIAL", "")
-    material = material_env if material_env else str(materials[0])
-
-    width_env = _env_str("FEATURE_SOURCE_WIDTH", "")
-    width_ms = int(width_env) if width_env.lstrip("-").isdigit() else int(widths[0])
-
-    soc_env = _env_str("FEATURE_SOURCE_SOC", "")
-    if soc_env.lstrip("-").isdigit():
-        soc = int(soc_env)
-    else:
-        soc = int(_valid_socs_for_material(material)[0])
-
-    return material, width_ms, soc
-
-
-def _discover_features(data_root: Path, materials: Sequence[str], widths: Sequence[int]) -> List[str]:
-    explicit = _env_list("FEATURES")
-    if explicit:
-        return [_raw_feature_name(feature) for feature in explicit]
-
-    material, width_ms, soc = _choose_feature_probe(materials, widths)
-    xlsx_path = bench.find_xlsx(data_root, material, width_ms)
-    sheet_name = bench.detect_soc_sheet(xlsx_path, soc)
-
-    import pandas as pd  # imported lazily so syntax checks do not need pandas
-
-    header = pd.read_excel(xlsx_path, sheet_name=sheet_name, engine="openpyxl", nrows=0)
-    raw_features = [str(col) for col in header.columns]
-    default_pattern = re.compile(DEFAULT_RAW_FEATURE_REGEX)
-    features = [feature for feature in raw_features if default_pattern.search(feature)]
-
-    include_regex = _env_str("FEATURE_REGEX", "")
-    if include_regex:
-        pattern = re.compile(include_regex)
-        features = [feature for feature in features if pattern.search(feature)]
-
-    exclude_regex = _env_str("FEATURE_EXCLUDE_REGEX", "")
-    if exclude_regex:
-        pattern = re.compile(exclude_regex)
-        features = [feature for feature in features if not pattern.search(feature)]
-
-    if not features:
-        raise RuntimeError(
-            "No Fai/fai_irrev features discovered from {} sheet {}. Check FEATURES or FEATURE_REGEX.".format(xlsx_path, sheet_name)
-        )
-    return features
 
 
 def _base_cfg(material: str, width_ms: int, soc: int, feature: str, result_root: Path) -> Dict[str, Any]:
@@ -223,17 +159,7 @@ def _base_cfg(material: str, width_ms: int, soc: int, feature: str, result_root:
     cfg["experiment_name"] = "single_feature"
     cfg["selected_feature"] = feature
     cfg["selected_feature_public"] = public_feature
-    cfg["feature_spec"] = dict(
-        mode="legacy_combo",
-        name=case_name,
-        combo=None,
-        include_groups=None,
-        exclude_groups=None,
-        add_features=[feature],
-        drop_features=None,
-        keep_regex=None,
-        meta_columns=["Qn", "Q", "SOC"],
-    )
+    cfg["feature_spec"] = dict(mode="single", name=case_name, column=feature)
     cfg["show_progress"] = bool(_env_int("SHOW_PROGRESS", 0))
     return cfg
 
@@ -263,7 +189,7 @@ def main() -> None:
     data_root = _resolve_data_root()
     widths = _get_widths()
     materials = _detect_materials(data_root)
-    features = _discover_features(data_root, materials, widths)
+    features = [_raw_feature_name(v) for v in _env_list("FEATURES")] or bench.FEATURES
     result_base_dir = Path(_env_str("RESULT_BASE_DIR", str(THIS_DIR))).expanduser().resolve()
 
     parts_per_material = _env_int("PARTS_PER_MATERIAL", 96)

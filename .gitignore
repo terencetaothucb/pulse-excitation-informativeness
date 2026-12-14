@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+/Data/
+**/logs/
+**/Reproduced_Model_Results/
+/02_Model_Experiment_Codes_with_Data/single_feature_experiments/Results_single_feature/
+/02_Model_Experiment_Codes_with_Data/Codes-Combinational_Feature_Experiments/Results_exp[123]_*/
+
+*.png
+*.pdf
+*.svg

@@ -2,229 +2,279 @@
 # -*- coding: utf-8 -*-
 
 """
-Figure 5a for PulseBat-combo.
+Figure 5a.
 
-Linear-model MAE distributions across materials and feature strategies, with
-the lower bubble heatmap summarizing combinational-feature improvement relative
-to the single-feature baseline.
+Single-pulse linear-model MAE versus SOC for LFP 20Ah, 35Ah, and 68Ah.
+Each line corresponds to one exact (C-rate, pulse width) pair and is colored
+by normalized d = C-rate * sqrt(width in seconds).
 """
 
 from __future__ import annotations
 
 import argparse
-import sys
+import csv
+import math
+import re
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Sequence
+from typing import Dict, List, Sequence, Tuple
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.ticker import FuncFormatter
+from matplotlib.colors import LinearSegmentedColormap, Normalize
+from matplotlib.ticker import FormatStrFormatter, FuncFormatter
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from figure5_common import (  # noqa: E402
-    DATA_XLSX,
-    DPI,
-    FEATURE_COLORS,
-    FEATURE_ORDER,
-    MATERIAL_ORDER,
-    MATERIAL_SHORT,
-    cm_to_in,
-    load_figure5a_tables,
-    setup_style,
-    write_csv,
-    zero_trim,
+
+FIG_W_CM = 13.92
+FIG_H_CM = 2.04
+DPI = 600
+MODEL = "linear"
+
+CAPACITIES: Sequence[Tuple[str, str]] = (
+    ("20Ah_LFP", "LFP 20Ah"),
+    ("35Ah_LFP", "LFP 35Ah"),
+    ("68Ah_LFP", "LFP 68Ah"),
 )
-
-
-FIG_W_CM = 4.96
-FIG_H_CM = 5.90
-OUT_STEM = "Figure5a"
-STRATEGY_ORDER: Sequence[str] = ("Single", "Comb.-C", "Comb.-W", "Comb.-SOC")
-Y_LIM = (0.0, 0.061)
+SOCS: Sequence[int] = tuple(range(5, 80, 5))
+PLOT_SOCS: Sequence[int] = tuple(range(5, 80, 10))
+WIDTHS_MS: Sequence[int] = (30, 50, 70, 100, 300, 500, 700, 1000, 3000, 5000)
+CRATES: Sequence[Tuple[str, float]] = (
+    ("0.5C", 0.5),
+    ("1C", 1.0),
+    ("1.5C", 1.5),
+    ("2C", 2.0),
+    ("2.5C", 2.5),
+)
+GRADIENT_COLORS: Sequence[str] = (
+    "#EE8575",
+    "#FBB482",
+    "#CDEBB8",
+    "#9CD7BC",
+    "#867BB9",
+)
+GRADIENT_STOPS: Sequence[Tuple[float, str]] = (
+    (0.00, "#EE8575"),
+    (0.12, "#FBB482"),
+    (0.36, "#CDEBB8"),
+    (0.66, "#9CD7BC"),
+    (0.90, "#867BB9"),
+    (1.00, "#867BB9"),
+)
+LINE_WIDTH = 1.15
+MARKER_SIZE = 4.0
+MARKER_EDGE_LW = 0.35
+MAIN_AXES_XSHIFT = 0.010
+CBAR_XSHIFT = -0.006
+Y_LIM = (0.00, 0.06)
 Y_TICKS: Sequence[float] = (0.00, 0.03, 0.06)
-VIOLIN_FACE_ALPHA = 0.35
-VIOLIN_EDGE_COLOR = "#466F6B"
-VIOLIN_EDGE_LW = 0.75
 
 
-def _darken_color(color: str, factor: float = 0.15) -> tuple[float, float, float]:
-    rgb = np.asarray(mpl.colors.to_rgb(color), dtype=float)
-    return tuple(np.clip(rgb * factor, 0.0, 1.0))
+@dataclass(frozen=True)
+class MaeRecord:
+    capacity_key: str
+    capacity_label: str
+    width_ms: int
+    soc: int
+    crate_key: str
+    crate_value: float
+    d_raw: float
+    d_norm: float
+    mae: float
 
 
-def _values(records: Sequence[Dict[str, object]], material: str, strategy: str) -> List[float]:
-    return [
-        float(r["mae_test_median"])
-        for r in records
-        if r.get("material") == material and r.get("feature_strategy_short") == strategy
-    ]
+def cm_to_in(cm: float) -> float:
+    return cm / 2.54
 
 
-def _scatter_points(ax: plt.Axes, x: float, values: Sequence[float], color: str) -> None:
-    if not values:
-        return
-    rng = np.random.default_rng(5)
-    sample = np.asarray(values, dtype=float)
-    if len(sample) > 550:
-        sample = rng.choice(sample, size=550, replace=False)
-    jitter = rng.normal(0.0, 0.050, size=len(sample))
-    ax.scatter(
-        np.full(len(sample), x) + jitter,
-        sample,
-        s=5.2,
-        color=color,
-        alpha=0.75,
-        edgecolors="#FFFFFF",
-        linewidths=0.35,
-        rasterized=True,
-        zorder=4,
+def setup_style() -> None:
+    mpl.rcParams.update({
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Arial", "DejaVu Sans"],
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+        "axes.linewidth": 0.75,
+        "axes.labelsize": 7,
+        "xtick.labelsize": 7,
+        "ytick.labelsize": 7,
+        "axes.unicode_minus": False,
+    })
+
+
+def zero_trim_formatter(value: float, pos: int) -> str:
+    if abs(value) < 1e-12:
+        return "0"
+    return f"{value:.2f}"
+
+
+def crate_value(crate_key: str) -> float:
+    for key, value in CRATES:
+        if key == crate_key:
+            return value
+    raise KeyError(crate_key)
+
+
+def d_value(crate_key: str, width_ms: int) -> float:
+    return crate_value(crate_key) * math.sqrt(width_ms / 1000.0)
+
+
+def build_result_index(results_root: Path) -> Dict[Tuple[str, int, int, str], Path]:
+    pattern = re.compile(
+        r"^\d{8}-\d{6}__(?P<cap>\d+Ah_LFP)__W(?P<width>\d+)__SOC(?P<soc>\d+)"
+        r"__single__fai_irrev_(?P<crate>.+)$"
     )
+    index: Dict[Tuple[str, int, int, str], Path] = {}
+    for p in results_root.iterdir():
+        if not p.is_dir():
+            continue
+        match = pattern.match(p.name)
+        if match is None:
+            continue
+        key = (
+            match.group("cap"),
+            int(match.group("width")),
+            int(match.group("soc")),
+            match.group("crate"),
+        )
+        if key in index:
+            raise RuntimeError(f"Duplicate result directory for {key}: {index[key]} and {p}")
+        index[key] = p
+    return index
 
 
-def plot(violin_rows: Sequence[Dict[str, object]], bubble_rows: Sequence[Dict[str, object]], out_dir: Path, fig_w_cm: float, fig_h_cm: float, dpi: int) -> None:
+def linear_mae(metrics_csv: Path) -> float:
+    with metrics_csv.open("r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if row["model"].strip().lower() == MODEL:
+                return float(row["mae_test_median"])
+    raise RuntimeError(f"No {MODEL} row in {metrics_csv}")
+
+
+def load_records(results_root: Path) -> List[MaeRecord]:
+    index = build_result_index(results_root)
+    d_values = [d_value(crate_key, width_ms) for crate_key, _ in CRATES for width_ms in WIDTHS_MS]
+    d_min = min(d_values)
+    d_max = max(d_values)
+
+    records: List[MaeRecord] = []
+    for capacity_key, capacity_label in CAPACITIES:
+        for width_ms in WIDTHS_MS:
+            for soc in SOCS:
+                for crate_key, crate_val in CRATES:
+                    key = (capacity_key, width_ms, soc, crate_key)
+                    if key not in index:
+                        raise RuntimeError(f"Missing result directory for {key}")
+                    raw_d = d_value(crate_key, width_ms)
+                    records.append(MaeRecord(
+                        capacity_key=capacity_key,
+                        capacity_label=capacity_label,
+                        width_ms=width_ms,
+                        soc=soc,
+                        crate_key=crate_key,
+                        crate_value=crate_val,
+                        d_raw=raw_d,
+                        d_norm=(raw_d - d_min) / (d_max - d_min),
+                        mae=linear_mae(index[key] / "metrics_summary.csv"),
+                    ))
+    return records
+
+
+def write_records_csv(records: Sequence[MaeRecord], out_dir: Path) -> None:
+    path = out_dir / "Figure5a_single_pulse_mae_vs_soc.csv"
+    with path.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["capacity", "width_ms", "soc_%", "crate", "d_raw", "d_norm", "mae"])
+        for r in records:
+            writer.writerow([r.capacity_label, r.width_ms, r.soc, r.crate_key, r.d_raw, r.d_norm, r.mae])
+
+
+def y_limits(records: Sequence[MaeRecord]) -> Tuple[float, float, List[float]]:
+    values = np.asarray([r.mae for r in records], dtype=float)
+    ymin = max(0.0, math.floor((float(np.nanmin(values)) - 0.001) / 0.001) * 0.001)
+    ymax = math.ceil((float(np.nanmax(values)) + 0.001) / 0.001) * 0.001
+    return ymin, ymax, [ymin, 0.5 * (ymin + ymax), ymax]
+
+
+def plot(records: Sequence[MaeRecord], out_dir: Path, fig_w_cm: float, fig_h_cm: float, dpi: int) -> None:
     setup_style()
     out_dir.mkdir(parents=True, exist_ok=True)
-    write_csv(out_dir / "Figure5a_violin_raw_points.csv", violin_rows)
-    write_csv(out_dir / "Figure5a_bubble_heatmap_summary.csv", bubble_rows)
+    write_records_csv(records, out_dir)
 
     fig = plt.figure(figsize=(cm_to_in(fig_w_cm), cm_to_in(fig_h_cm)), dpi=dpi)
-    ax_top = fig.add_axes([0.17, 0.52, 0.80, 0.37])
-    ax_bot = fig.add_axes([0.18, 0.235, 0.55, 0.235])
+    gs = fig.add_gridspec(1, 4, width_ratios=[1.0, 1.0, 1.0, 0.07], wspace=0.28)
+    axes = [fig.add_subplot(gs[0, i]) for i in range(3)]
+    cax = fig.add_subplot(gs[0, 3])
+    fig.subplots_adjust(left=0.075, right=0.94, bottom=0.34, top=0.94)
+    for ax in axes:
+        pos = ax.get_position()
+        ax.set_position([pos.x0 + MAIN_AXES_XSHIFT, pos.y0, pos.width, pos.height])
+    cpos = cax.get_position()
+    cax.set_position([cpos.x0 + CBAR_XSHIFT, cpos.y0, cpos.width, cpos.height])
 
-    positions: List[float] = []
-    data: List[List[float]] = []
-    colors: List[str] = []
-    labels: List[str] = []
-    centers: List[float] = []
-    for material_idx, material in enumerate(MATERIAL_ORDER):
-        base = material_idx * 5.0
-        centers.append(base + 1.5)
-        for strategy_idx, strategy in enumerate(STRATEGY_ORDER):
-            x = base + strategy_idx
-            vals = _values(violin_rows, material, strategy)
-            if not vals:
-                continue
-            positions.append(x)
-            data.append(vals)
-            colors.append(FEATURE_COLORS[strategy])
-            labels.append(strategy)
+    cmap = LinearSegmentedColormap.from_list("lfp_pe_figure2b", GRADIENT_STOPS, N=256)
+    norm = Normalize(vmin=0.0, vmax=1.0)
+    ymin, ymax = Y_LIM
 
-    violin = ax_top.violinplot(data, positions=positions, widths=0.78, showmeans=False, showmedians=False, showextrema=False)
-    for body, color in zip(violin["bodies"], colors):
-        body.set_alpha(None)
-        body.set_facecolors([mpl.colors.to_rgba(color, VIOLIN_FACE_ALPHA)])
-        body.set_edgecolors([mpl.colors.to_rgba(VIOLIN_EDGE_COLOR, 1.0)])
-        body.set_linewidth(VIOLIN_EDGE_LW)
-        body.set_zorder(5)
+    for i, (ax, (capacity_key, capacity_label)) in enumerate(zip(axes, CAPACITIES)):
+        subset_capacity = [r for r in records if r.capacity_key == capacity_key]
+        for width_ms in WIDTHS_MS:
+            for crate_key, _ in CRATES:
+                line_records = sorted(
+                    [
+                        r for r in subset_capacity
+                        if r.width_ms == width_ms and r.crate_key == crate_key and r.soc in PLOT_SOCS
+                    ],
+                    key=lambda r: r.soc,
+                )
+                if not line_records:
+                    continue
+                color = cmap(norm(line_records[0].d_norm))
+                ax.plot(
+                    [r.soc for r in line_records],
+                    [r.mae for r in line_records],
+                    color=color,
+                    lw=LINE_WIDTH,
+                    marker="o",
+                    ms=MARKER_SIZE,
+                    mec="0.55",
+                    mew=MARKER_EDGE_LW,
+                    mfc=color,
+                    zorder=2,
+                )
 
-    box = ax_top.boxplot(
-        data,
-        positions=positions,
-        widths=0.68,
-        patch_artist=True,
-        showfliers=False,
-        medianprops={"color": "#111111", "linewidth": 0.85, "zorder": 3},
-        boxprops={"facecolor": "white", "edgecolor": "#111111", "linewidth": 0.80, "alpha": 0.80, "zorder": 3},
-        whiskerprops={"color": "#111111", "linewidth": 0.70, "zorder": 3},
-        capprops={"color": "#111111", "linewidth": 0.70, "zorder": 3},
-    )
-    for patch in box["boxes"]:
-        patch.set_zorder(3)
-
-    for x, vals, color in zip(positions, data, colors):
-        _scatter_points(ax_top, x, vals, color)
-
-    ax_top.set_ylim(*Y_LIM)
-    ax_top.set_yticks(Y_TICKS)
-    ax_top.yaxis.set_major_formatter(FuncFormatter(zero_trim))
-    ax_top.set_ylabel("MAE", labelpad=0.8, fontsize=7)
-    ax_top.set_xticks(centers)
-    ax_top.set_xticklabels([MATERIAL_SHORT[m] for m in MATERIAL_ORDER], fontsize=6)
-    ax_top.grid(True, axis="y", color="#E6E6E6", lw=0.30)
-    ax_top.grid(True, axis="x", color="#EEEEEE", lw=0.22)
-    ax_top.tick_params(length=1.5, width=0.50, pad=0.7, labelsize=6)
-    for spine in ax_top.spines.values():
-        spine.set_linewidth(0.75)
-
-    handles = [
-        mpl.patches.Patch(facecolor=FEATURE_COLORS[s], edgecolor="#777777", alpha=0.55, label=s)
-        for s in STRATEGY_ORDER
-    ]
-    fig.legend(
-        handles=handles,
-        loc="upper center",
-        bbox_to_anchor=(0.55, 0.995),
-        ncol=4,
-        frameon=False,
-        handlelength=0.55,
-        handleheight=0.55,
-        handletextpad=0.20,
-        columnspacing=0.28,
-        labelspacing=0.05,
-        fontsize=6,
-    )
-
-    improvements = np.asarray([float(r["mae_improvement_pct"]) for r in bubble_rows], dtype=float)
-    norm = mpl.colors.Normalize(vmin=0.0, vmax=max(25.0, float(np.nanmax(improvements))))
-    cmap = mpl.colors.LinearSegmentedColormap.from_list("figure5a_improvement", ["#FBF7C3", "#F07C4A", "#149164"], N=256)
-    std_values = np.asarray([float(r["combo_mae_std"]) for r in bubble_rows], dtype=float)
-    std_min = float(np.nanmin(std_values))
-    std_max = float(np.nanmax(std_values))
-
-    for row in bubble_rows:
-        x = FEATURE_ORDER.index(str(row["feature_strategy_short"]))
-        y = MATERIAL_ORDER.index(str(row["material"]))
-        std = float(row["combo_mae_std"])
-        if std_max > std_min:
-            size = 22.0 + 110.0 * (std - std_min) / (std_max - std_min)
+        ax.set_xlim(min(PLOT_SOCS) - 1.8, max(PLOT_SOCS) + 1.8)
+        ax.set_ylim(ymin, ymax)
+        ax.set_xticks(PLOT_SOCS)
+        ax.set_yticks(Y_TICKS)
+        ax.yaxis.set_major_formatter(FuncFormatter(zero_trim_formatter))
+        ax.grid(True, color="#E6E6E6", lw=0.28, alpha=0.65)
+        ax.tick_params(length=1.9, width=0.55, pad=1.2)
+        ax.tick_params(axis="x", labelrotation=0, pad=1.6)
+        for label in ax.get_xticklabels():
+            label.set_ha("center")
+            label.set_rotation_mode("default")
+        if i == 0:
+            ax.set_ylabel("MAE", labelpad=2, fontsize=7)
         else:
-            size = 70.0
-        improvement = float(row["mae_improvement_pct"])
-        ax_bot.scatter(x, y, s=size, color=cmap(norm(improvement)), edgecolor="#666666", linewidth=0.45, zorder=2)
-        ax_bot.text(x + 0.27, y - 0.30, f"+{improvement:.1f}", ha="left", va="center", fontsize=5, weight="normal", color="black", zorder=3)
+            ax.tick_params(labelleft=False)
+        for spine in ax.spines.values():
+            spine.set_linewidth(0.75)
 
-    ax_bot.set_xlim(-0.65, len(FEATURE_ORDER) - 0.02)
-    ax_bot.set_ylim(len(MATERIAL_ORDER) - 0.45, -0.55)
-    ax_bot.set_xticks(range(len(FEATURE_ORDER)))
-    ax_bot.set_xticklabels([])
-    ax_bot.set_yticks(range(len(MATERIAL_ORDER)))
-    ax_bot.set_yticklabels([MATERIAL_SHORT[m] for m in MATERIAL_ORDER], fontsize=6)
-    ax_bot.set_xlabel("")
-    ax_bot.set_ylabel("Material", labelpad=0.8, fontsize=7)
-    ax_bot.grid(True, color="#EAEAEA", lw=0.30)
-    ax_bot.tick_params(length=1.5, width=0.50, pad=1.0)
-    for spine in ax_bot.spines.values():
-        spine.set_visible(True)
-        spine.set_linewidth(0.75)
+    axes[1].set_xlabel("State of charge (%)", labelpad=2, fontsize=7)
 
-    legend_ax = fig.add_axes([0.765, 0.265, 0.210, 0.205])
-    legend_ax.axis("off")
-    legend_ax.text(0.02, 0.96, "MAE std", ha="left", va="top", fontsize=6)
-    legend_values = np.linspace(std_min, std_max, 3)
-    for i, std in enumerate(legend_values):
-        y_leg = 0.68 - i * 0.27
-        size = 8.0 + 38.0 * (float(std) - std_min) / (std_max - std_min) if std_max > std_min else 26.0
-        legend_ax.scatter(0.24, y_leg, s=size, facecolor="#D9D9D9", edgecolor="#777777", linewidth=0.40)
-        legend_ax.text(0.48, y_leg, f"{std:.3f}", ha="left", va="center", fontsize=6)
-    legend_ax.set_xlim(0, 1)
-    legend_ax.set_ylim(0, 1)
-
-    fig.text(0.455, 0.180, "Combinational feature strategy", ha="center", va="center", fontsize=7)
-    cax = fig.add_axes([0.18, 0.105, 0.55, 0.035])
     sm = mpl.cm.ScalarMappable(norm=norm, cmap=cmap)
     sm.set_array([])
-    cbar = fig.colorbar(sm, cax=cax, orientation="horizontal")
-    cbar.set_ticks([0, 12.5, 25])
-    cbar.set_ticklabels(["0", "12.5", "25"])
-    cbar.set_label("MAE improvement (%)", labelpad=0.2, fontsize=6)
-    cbar.ax.tick_params(labelsize=6, length=1.3, width=0.45, pad=0.6)
-    cbar.outline.set_linewidth(0.6)
+    cbar = fig.colorbar(sm, cax=cax)
+    cbar.set_ticks([0.0, 0.5, 1.0])
+    cbar.ax.yaxis.set_major_formatter(FormatStrFormatter("%.1f"))
+    cbar.ax.tick_params(labelsize=7, length=1.8, width=0.55, pad=1.0)
+    cbar.outline.set_linewidth(0.7)
 
-    png_path = out_dir / f"{OUT_STEM}.png"
-    pdf_path = out_dir / f"{OUT_STEM}.pdf"
+    png_path = out_dir / "Figure5a.png"
+    pdf_path = out_dir / "Figure5a.pdf"
     fig.savefig(png_path, dpi=dpi)
     fig.savefig(pdf_path)
     plt.close(fig)
@@ -232,17 +282,31 @@ def plot(violin_rows: Sequence[Dict[str, object]], bubble_rows: Sequence[Dict[st
     print(f"[OK] Saved: {pdf_path}")
 
 
+def load_cached_records() -> List[MaeRecord]:
+    capacities = {label: key for key, label in CAPACITIES}
+    path = Path(__file__).with_name("Figure5a_single_pulse_mae_vs_soc.csv")
+    with path.open(encoding="utf-8-sig", newline="") as source:
+        return [
+            MaeRecord(
+                capacities[row["capacity"]], row["capacity"], int(row["width_ms"]),
+                int(row["soc_%"]), row["crate"], crate_value(row["crate"]),
+                float(row["d_raw"]), float(row["d_norm"]), float(row["mae"]),
+            )
+            for row in csv.DictReader(source)
+        ]
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Draw PulseBat-combo Figure5a.")
-    parser.add_argument("--source_xlsx", type=str, default=str(DATA_XLSX))
+    parser = argparse.ArgumentParser(description="Draw Figure5a.")
+    parser.add_argument("--results_root", type=Path, help="Complete run directory. Defaults to the included CSV.")
     parser.add_argument("--out_dir", type=str, default=str(Path(__file__).resolve().parent))
     parser.add_argument("--fig_w_cm", type=float, default=FIG_W_CM)
     parser.add_argument("--fig_h_cm", type=float, default=FIG_H_CM)
     parser.add_argument("--dpi", type=int, default=DPI)
     args = parser.parse_args()
 
-    violin_rows, bubble_rows = load_figure5a_tables(Path(args.source_xlsx))
-    plot(violin_rows, bubble_rows, Path(args.out_dir), float(args.fig_w_cm), float(args.fig_h_cm), int(args.dpi))
+    records = load_records(args.results_root) if args.results_root is not None else load_cached_records()
+    plot(records, Path(args.out_dir), float(args.fig_w_cm), float(args.fig_h_cm), int(args.dpi))
     return 0
 
 

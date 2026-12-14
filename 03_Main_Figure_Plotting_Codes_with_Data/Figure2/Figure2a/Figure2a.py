@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 """
-Figure 2a for PulseBat-combo.
+Figure 2a.
 
 20Ah LFP, SOC=50%, pulse width=5000 ms, single-pulse features.
 Only the linear model test predictions from the 100 random seeds are plotted.
@@ -24,7 +24,6 @@ import numpy as np
 from matplotlib.ticker import FormatStrFormatter
 
 
-RESULTS_ROOT = Path(r"G:\gpu_combo_all_single\Results_single_feature")
 FIG_W_CM = 13.25
 FIG_H_CM = 5.09
 DPI = 600
@@ -411,8 +410,8 @@ def plot(records: Sequence[PredictionRecord], out_dir: Path, fig_w_cm: float, fi
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Draw PulseBat-combo Figure2a.")
-    parser.add_argument("--results_root", type=str, default=str(RESULTS_ROOT))
+    parser = argparse.ArgumentParser(description="Draw Figure2a.")
+    parser.add_argument("--results_root", type=Path, help="Complete run directory. Defaults to the included CSV.")
     parser.add_argument("--out_dir", type=str, default=str(Path(__file__).resolve().parent))
     parser.add_argument("--fig_w_cm", type=float, default=FIG_W_CM)
     parser.add_argument("--fig_h_cm", type=float, default=FIG_H_CM)
@@ -420,11 +419,11 @@ def main() -> int:
     args = parser.parse_args()
 
     out_dir = Path(args.out_dir)
-    results_root = Path(args.results_root)
-    if results_root.exists():
+    results_root = args.results_root
+    if results_root is not None:
         records = load_prediction_records(results_root)
     else:
-        cached_csv = out_dir / "Figure2a_linear_test_points.csv"
+        cached_csv = Path(__file__).resolve().parent / "Figure2a_linear_test_points.csv"
         records = load_cached_prediction_records(cached_csv)
     plot(records, out_dir, float(args.fig_w_cm), float(args.fig_h_cm), int(args.dpi))
     return 0

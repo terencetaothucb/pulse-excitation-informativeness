@@ -2,248 +2,168 @@
 # -*- coding: utf-8 -*-
 
 """
-Figure 4c for PulseBat-combo.
+Figure 4c-e.
 
-68Ah LFP single-pulse MAE versus normalized I sqrt(t) in selected excitation
-ranges, shown separately for selected SOC values.
+Linear-model scenario-group ranking for C-rate, width, and SOC combinational
+feature groups. This script writes three independent panels: Figure4c,
+Figure4d, and Figure4e.
 """
 
 from __future__ import annotations
 
 import argparse
-import csv
-from dataclasses import dataclass
+import sys
 from pathlib import Path
-from typing import List, Sequence, Tuple
+from typing import Dict, Sequence
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.colors import LinearSegmentedColormap, Normalize
 from matplotlib.ticker import FuncFormatter
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from figure4_common import (
+    FIGURE4_ROOT,
+    DPI,
+    cm_to_in,
+    read_table,
+    setup_style,
+    zero_trim,
+)
 
-SOURCE_CSV = Path(r"E:\Datasets\PulseBat_combo\Figure4\Figure4a\Figure4a_single_pulse_mae_vs_soc.csv")
-FIG_W_CM = 7.02
-FIG_H_CM = 3.77
-DPI = 600
-CAPACITY = "LFP 68Ah"
-PANEL_LETTER = "c"
+
+FIG_W_CM = 4.15
+FIG_H_CM = 3.81
 OUT_STEM = "Figure4c"
-
-SOCS: Sequence[int] = (25, 50, 75)
-RANGES: Sequence[Tuple[str, float]] = (
-    ("0-0.3", 0.30),
-    ("0-0.6", 0.60),
-    ("0-1.0", 1.00),
+GROUPS: Sequence[tuple[str, str, str, str]] = (
+    ("Figure4c", "c_rate_group", "C-Rate", "#72B7B2"),
+    ("Figure4d", "width_group", "Width", "#F28E2B"),
+    ("Figure4e", "soc_group", "SOC", "#59A14F"),
 )
-GRADIENT_STOPS: Sequence[Tuple[float, str]] = (
-    (0.00, "#EE8575"),
-    (0.12, "#FBB482"),
-    (0.36, "#CDEBB8"),
-    (0.66, "#9CD7BC"),
-    (0.90, "#867BB9"),
-    (1.00, "#867BB9"),
-)
+PANEL_AXES = {
+    "Figure4c": (0.32, 0.63),
+    "Figure4d": (0.54, 0.41),
+    "Figure4e": (0.42, 0.53),
+}
+AX_BOTTOM = 0.17
+AX_HEIGHT = 0.73
+RIGHT_MARGIN = 0.05
+MAIN_WIDTH_EXTRA_CM = 0.40
+OUTER_RIGHT_EXTRA_CM = 0.12
 
-Y_LIM = (0.00, 0.06)
-Y_TICKS: Sequence[float] = (0.00, 0.03, 0.06)
-MARKER_SIZE = 24.0
-MARKER_ALPHA = 1
-MARKER_EDGE_COLOR = "#FFFFFF"
-MARKER_EDGE_LW = 0.65
-COLOR_DARKEN = 0.78
-FIT_LINE_WIDTH = 0.85
-AXES_XSHIFT = -0.020
-AXES_YSHIFT = 0.000
-AXES_HEIGHT_SCALE = 1.00
-
-
-@dataclass(frozen=True)
-class MaeRecord:
-    capacity: str
-    width_ms: int
-    soc: int
-    crate: str
-    d_norm: float
-    mae: float
-
-
-@dataclass(frozen=True)
-class FitRecord:
-    capacity: str
-    soc: int
-    range_label: str
-    slope: float
-    intercept: float
-    r2: float
-    pearson_r: float
-    n: int
+LABELS = {
+    "all_crates_05_10_15_20_25": "All C-Rate",
+    "high_crates_20_25": "2.0/2.5C",
+    "mid_crates_15_20": "1.5/2.0C",
+    "mid_crates_10_15": "1.0/1.5C",
+    "low_crates_05_10": "0.5/1.0C",
+    "all_widths": "All Width",
+    "high_widths_1000_3000_5000": "1000/3000/5000 ms",
+    "high_widths_1000_3000": "1000/3000 ms",
+    "high_widths_3000_5000": "3000/5000 ms",
+    "mid_widths_300_500_700": "300/500/700ms",
+    "mid_widths_100_300_500": "100/300/500ms",
+    "low_widths_50_70_100": "50/70/100ms",
+    "low_widths_30_50_70_100": "30/50/70/100ms",
+    "low_widths_30_50_70": "30/50/70ms",
+    "all_socs": "All SOC",
+    "high_socs_55_60_65_70": "55/60/65/70%",
+    "high_socs_65_70": "65/70%",
+    "mid_socs_35_40_45_50": "35/40/45/50%",
+    "mid_socs_35_40": "35/40%",
+    "mid_socs_45_50": "45/50%",
+    "high_socs_55_60": "55/60%",
+    "low_socs_05_30": "5/30%",
+    "low_socs_05_20": "5/20%",
+    "low_socs_05_10": "5/10%",
+}
 
 
-def cm_to_in(cm: float) -> float:
-    return cm / 2.54
+def _panel_label(row: Dict[str, object]) -> str:
+    label = LABELS.get(str(row["scenario_group"]), str(row["scenario_group_label"]))
+    label = label.replace("/", "|")
+    if row.get("scenario_group_type") == "width_group":
+        label = label.replace(" ms", "ms")
+    return label
 
 
-def setup_style() -> None:
-    mpl.rcParams.update({
-        "font.family": "sans-serif",
-        "font.sans-serif": ["Arial", "DejaVu Sans"],
-        "pdf.fonttype": 42,
-        "ps.fonttype": 42,
-        "axes.linewidth": 0.75,
-        "axes.labelsize": 7,
-        "xtick.labelsize": 7,
-        "ytick.labelsize": 7,
-        "axes.unicode_minus": False,
-    })
+def _panel_width_and_axes(panel_name: str, base_fig_w_cm: float) -> tuple[float, list[float]]:
+    left_frac, _ = PANEL_AXES[panel_name]
+    avg_main_frac = sum(width for _, width in PANEL_AXES.values()) / len(PANEL_AXES)
+    left_cm = left_frac * base_fig_w_cm
+    main_cm = avg_main_frac * base_fig_w_cm + MAIN_WIDTH_EXTRA_CM
+    right_cm = RIGHT_MARGIN * base_fig_w_cm + OUTER_RIGHT_EXTRA_CM
+    fig_w_cm = left_cm + main_cm + right_cm
+    return fig_w_cm, [left_cm / fig_w_cm, AX_BOTTOM, main_cm / fig_w_cm, AX_HEIGHT]
 
 
-def zero_trim_formatter(value: float, pos: int) -> str:
-    if abs(value) < 1e-12:
-        return "0"
-    return f"{value:.2f}"
+def _scale_x_rect(rect: Sequence[float], base_fig_w_cm: float, fig_w_cm: float) -> list[float]:
+    scale = base_fig_w_cm / fig_w_cm
+    return [rect[0] * scale, rect[1], rect[2] * scale, rect[3]]
 
 
-def load_records(path: Path, capacity: str) -> List[MaeRecord]:
-    records: List[MaeRecord] = []
-    with path.open("r", encoding="utf-8-sig", newline="") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            if row["capacity"] != capacity:
-                continue
-            records.append(MaeRecord(
-                capacity=row["capacity"],
-                width_ms=int(row["width_ms"]),
-                soc=int(row["soc_%"]),
-                crate=row["crate"],
-                d_norm=float(row["d_norm"]),
-                mae=float(row["mae"]),
-            ))
-    return records
-
-
-def linear_fit(records: Sequence[MaeRecord]) -> Tuple[float, float, float, float]:
-    x = np.asarray([r.d_norm for r in records], dtype=float)
-    y = np.asarray([r.mae for r in records], dtype=float)
-    if len(x) < 2 or float(np.nanstd(x)) == 0.0:
-        return float("nan"), float("nan"), float("nan"), float("nan")
-    slope, intercept = np.polyfit(x, y, 1)
-    y_hat = slope * x + intercept
-    ss_res = float(np.sum((y - y_hat) ** 2))
-    ss_tot = float(np.sum((y - float(np.mean(y))) ** 2))
-    r2 = float("nan") if ss_tot == 0.0 else 1.0 - ss_res / ss_tot
-    pearson_r = float("nan") if float(np.nanstd(y)) == 0.0 else float(np.corrcoef(x, y)[0, 1])
-    return float(slope), float(intercept), r2, pearson_r
-
-
-def write_fit_csv(fits: Sequence[FitRecord], out_dir: Path, out_stem: str) -> None:
-    path = out_dir / f"{out_stem}_mae_vs_dnorm_fit_r2.csv"
-    with path.open("w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["capacity", "soc_%", "range", "slope", "intercept", "r2", "pearson_r", "n"])
-        for r in fits:
-            writer.writerow([r.capacity, r.soc, r.range_label, r.slope, r.intercept, r.r2, r.pearson_r, r.n])
-
-
-def write_subplot_stats_csv(fits: Sequence[FitRecord], out_dir: Path, out_stem: str) -> None:
-    path = out_dir / f"{out_stem}_subplot_N_R2.csv"
-    try:
-        f = path.open("w", encoding="utf-8-sig", newline="")
-    except PermissionError:
-        path = out_dir / f"{out_stem}_subplot_N_R2_with_pearson_r.csv"
-        f = path.open("w", encoding="utf-8-sig", newline="")
-    with f:
-        writer = csv.writer(f)
-        writer.writerow(["capacity", "soc_%", "range", "N", "R2", "pearson_r"])
-        for r in fits:
-            writer.writerow([r.capacity, r.soc, r.range_label, r.n, r.r2, r.pearson_r])
-
-
-def plot(records: Sequence[MaeRecord], out_dir: Path, fig_w_cm: float, fig_h_cm: float, dpi: int) -> None:
-    setup_style()
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    cmap = LinearSegmentedColormap.from_list("pulsebat_figure2c", GRADIENT_STOPS, N=256)
-    norm = Normalize(vmin=0.0, vmax=1.0)
-
-    fig, axes = plt.subplots(
-        len(SOCS),
-        len(RANGES),
-        figsize=(cm_to_in(fig_w_cm), cm_to_in(fig_h_cm)),
-        dpi=dpi,
-        sharey=True,
+def _ordered_subset(rows: Sequence[Dict[str, object]], group_key: str) -> list[Dict[str, object]]:
+    subset = sorted(
+        [r for r in rows if r.get("scenario_group_type") == group_key],
+        key=lambda r: int(r["rank_within_type"]),
     )
-    fig.subplots_adjust(left=0.145, right=0.805, bottom=0.180, top=0.955, wspace=0.32, hspace=0.28)
-    for ax in axes.ravel():
-        pos = ax.get_position()
-        new_height = pos.height * AXES_HEIGHT_SCALE
-        ax.set_position([pos.x0 + AXES_XSHIFT, pos.y0 + AXES_YSHIFT, pos.width, new_height])
+    if group_key == "soc_group":
+        all_rows = [r for r in subset if r.get("scenario_group") == "all_socs"]
+        other_rows = [r for r in subset if r.get("scenario_group") != "all_socs"]
+        return all_rows + other_rows
+    return subset
 
-    fits: List[FitRecord] = []
-    for row, soc in enumerate(SOCS):
-        for col, (range_label, upper) in enumerate(RANGES):
-            ax = axes[row, col]
-            subset = [
-                r for r in records
-                if r.soc == soc and 0.0 <= r.d_norm <= upper + 1e-12
-            ]
-            x = np.asarray([r.d_norm for r in subset], dtype=float)
-            y = np.asarray([r.mae for r in subset], dtype=float)
-            colors = cmap(norm(x))
-            colors[:, :3] *= COLOR_DARKEN
-            ax.scatter(
-                x,
-                y,
-                s=MARKER_SIZE,
-                c=colors,
-                alpha=MARKER_ALPHA,
-                edgecolors=MARKER_EDGE_COLOR,
-                linewidths=MARKER_EDGE_LW,
-                rasterized=True,
-                zorder=2,
-            )
 
-            slope, intercept, r2, pearson_r = linear_fit(subset)
-            fits.append(FitRecord(CAPACITY, soc, range_label, slope, intercept, r2, pearson_r, len(subset)))
-            if np.isfinite(slope) and np.isfinite(intercept):
-                xx = np.linspace(0.0, upper, 100)
-                ax.plot(xx, slope * xx + intercept, color="black", lw=FIT_LINE_WIDTH, ls=(0, (3, 2)), zorder=3)
+def _draw_panel(rows: Sequence[Dict[str, object]], out_dir: Path, panel_name: str, group_key: str, title: str, color: str, fig_w_cm: float, fig_h_cm: float, dpi: int) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    subset = _ordered_subset(rows, group_key)
 
-            ax.set_xlim(0.0, upper)
-            ax.set_ylim(*Y_LIM)
-            ax.set_xticks([0.0, upper / 2.0, upper])
-            ax.set_yticks(Y_TICKS)
-            ax.xaxis.set_major_formatter(FuncFormatter(zero_trim_formatter))
-            ax.yaxis.set_major_formatter(FuncFormatter(zero_trim_formatter))
-            ax.tick_params(length=2.0, width=0.6, pad=1.1)
-            if row < len(SOCS) - 1:
-                ax.tick_params(labelbottom=False)
-            if col > 0:
-                ax.tick_params(labelleft=False)
-            for spine in ax.spines.values():
-                spine.set_linewidth(0.75)
+    panel_fig_w_cm, ax_rect = _panel_width_and_axes(panel_name, fig_w_cm)
+    fig = plt.figure(figsize=(cm_to_in(panel_fig_w_cm), cm_to_in(fig_h_cm)), dpi=dpi)
+    ax = fig.add_axes(ax_rect)
 
-            if col == len(RANGES) - 1:
-                row_pos = ax.get_position()
-                fig.text(
-                    0.965,
-                    row_pos.y0 + 0.5 * row_pos.height,
-                    f"{soc}% SOC",
-                    ha="right",
-                    va="center",
-                    fontsize=7,
-                )
+    y = np.arange(len(subset), dtype=float)
+    maes = np.asarray([float(r["mae"]) for r in subset], dtype=float)
+    stds = np.asarray([float(r["mae_std"]) for r in subset], dtype=float)
+    left = np.clip(maes - stds, 0.0, None)
+    right = maes + stds
 
-    write_fit_csv(fits, out_dir, OUT_STEM)
-    write_subplot_stats_csv(fits, out_dir, OUT_STEM)
-    fig.text(0.022, 0.570, "MAE", rotation=90, ha="center", va="center", fontsize=7)
-    fig.text(0.500, 0.060, r"Single pulse excitation range indicated by $I\sqrt{t}$", ha="center", va="center", fontsize=7)
+    for yi, lo, mid, hi in zip(y, left, maes, right):
+        ax.hlines(yi, lo, hi, color=color, lw=0.75, alpha=0.90, zorder=1)
+        ax.plot([lo, hi], [yi, yi], linestyle="None", marker="|", markersize=5.0, markeredgewidth=0.85, color="#111111", zorder=2)
+        ax.scatter(mid, yi, s=10.0, color=color, edgecolor="#333333", linewidth=0.40, zorder=3)
+        ax.text(hi + 0.0016, yi, f"{mid:.3f}", ha="left", va="center", fontsize=7, clip_on=False)
 
-    png_path = out_dir / f"{OUT_STEM}.png"
-    pdf_path = out_dir / f"{OUT_STEM}.pdf"
+    ax.set_title(title, fontsize=7, pad=3)
+    ax.set_yticks(y)
+    ax.set_yticklabels([_panel_label(r) for r in subset], fontsize=7)
+    ax.set_ylim(len(subset) - 0.45, -0.55)
+    ax.set_xlim(0.0, 0.06)
+    ax.set_xticks([0.0, 0.03, 0.06])
+    ax.xaxis.set_major_formatter(FuncFormatter(zero_trim))
+    ax.set_xlabel("MAE", fontsize=7, labelpad=0.2)
+    ax.set_axisbelow(True)
+    ax.grid(True, axis="x", color="#E8E8E8", lw=0.35)
+    ax.grid(True, axis="y", color="#C0C0C0", lw=0.35, linestyle="-")
+    ax.tick_params(axis="x", length=2.0, width=0.6, pad=0.8, labelsize=7)
+    ax.tick_params(axis="y", length=0, pad=1.0)
+    for spine in ax.spines.values():
+        spine.set_linewidth(0.75)
+        spine.set_visible(True)
+
+    if group_key == "width_group":
+        legend_ax = fig.add_axes(_scale_x_rect([0.055, 0.020, 0.35, 0.130], fig_w_cm, panel_fig_w_cm))
+        legend_ax.axis("off")
+        legend_ax.scatter(0.10, 0.72, s=10.0, color="#BDBDBD", edgecolor="#333333", linewidth=0.40, zorder=2)
+        legend_ax.text(0.22, 0.72, "Mean", ha="left", va="center", fontsize=7)
+        legend_ax.plot([0.10], [0.22], linestyle="None", marker="|", markersize=5.0, markeredgewidth=0.85, color="#111111", zorder=2)
+        legend_ax.text(0.22, 0.22, "Std", ha="left", va="center", fontsize=7)
+        legend_ax.set_xlim(0, 1)
+        legend_ax.set_ylim(0, 1)
+
+    png_path = out_dir / f"{panel_name}.png"
+    pdf_path = out_dir / f"{panel_name}.pdf"
     fig.savefig(png_path, dpi=dpi)
     fig.savefig(pdf_path)
     plt.close(fig)
@@ -251,17 +171,32 @@ def plot(records: Sequence[MaeRecord], out_dir: Path, fig_w_cm: float, fig_h_cm:
     print(f"[OK] Saved: {pdf_path}")
 
 
+def plot(rows: Sequence[Dict[str, object]], out_dir: Path, fig_w_cm: float, fig_h_cm: float, dpi: int) -> None:
+    setup_style()
+    matplotlib.rcParams.update({
+        "axes.labelsize": 6,
+        "xtick.labelsize": 6,
+        "ytick.labelsize": 6,
+        "legend.fontsize": 6,
+    })
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for panel_name, group_key, title, color in GROUPS:
+        panel_dir = out_dir if panel_name == OUT_STEM else out_dir.parent / panel_name
+        _draw_panel(rows, panel_dir, panel_name, group_key, title, color, fig_w_cm, fig_h_cm, dpi)
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description=f"Draw PulseBat-combo {OUT_STEM}.")
-    parser.add_argument("--source_csv", type=str, default=str(SOURCE_CSV))
+    parser = argparse.ArgumentParser(description="Draw Figure4c-e.")
+    parser.add_argument("--source_dir", type=str, default=str(FIGURE4_ROOT))
     parser.add_argument("--out_dir", type=str, default=str(Path(__file__).resolve().parent))
     parser.add_argument("--fig_w_cm", type=float, default=FIG_W_CM)
     parser.add_argument("--fig_h_cm", type=float, default=FIG_H_CM)
     parser.add_argument("--dpi", type=int, default=DPI)
     args = parser.parse_args()
 
-    records = load_records(Path(args.source_csv), CAPACITY)
-    plot(records, Path(args.out_dir), float(args.fig_w_cm), float(args.fig_h_cm), int(args.dpi))
+    rows = [row for panel, *_ in GROUPS
+            for row in read_table(Path(args.source_dir), panel, "scenario_group_ranking")]
+    plot(rows, Path(args.out_dir), float(args.fig_w_cm), float(args.fig_h_cm), int(args.dpi))
     return 0
 
 

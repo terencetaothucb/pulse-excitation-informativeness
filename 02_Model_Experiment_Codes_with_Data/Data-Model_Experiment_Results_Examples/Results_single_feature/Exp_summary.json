@@ -1,0 +1,40 @@
+{
+  "material": "20Ah LFP",
+  "label_col": "SOH",
+  "n_samples": 102,
+  "n_features": 1,
+  "features": [
+    "fai_irrev_0.5C"
+  ],
+  "feature_spec": {
+    "mode": "single",
+    "name": "single__fai_irrev_0.5C",
+    "column": "Fai_0.5C"
+  },
+  "data_mode": "single",
+  "block_count": 1,
+  "blocks": [
+    {
+      "width_ms": 30,
+      "soc": 5,
+      "xlsx": "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables/20Ah LFP/LFP_20Ah_W_30.xlsx",
+      "sheet": "SOC5",
+      "n_features": 1,
+      "matched_feature_preview": [
+        "fai_irrev_0.5C"
+      ]
+    }
+  ],
+  "merge_keys": [
+    "Qn",
+    "Q"
+  ],
+  "y_min": 0.66631,
+  "y_max": 0.8255250000000001,
+  "y_mean": 0.764577843137255,
+  "y_std": 0.03973453099246399,
+  "torch_available": true,
+  "case_status": "completed",
+  "case_status_reason": "All requested model/seed runs completed.",
+  "successful_metric_rows": 21
+}

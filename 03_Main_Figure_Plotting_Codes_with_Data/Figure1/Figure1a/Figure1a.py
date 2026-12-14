@@ -1,18 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-r"""
-Figure 1a for PulseBat-combo: SOH histograms for 20, 35, and 68 Ah LFP cells.
-
-SOH is calculated with the same Step1-consistent definition used in the
-PulseBat Figure1a script:
-    Q   = -df.values[3, 16]
-    Qn  = int(filename.split("_")[2])
-    SOH = Q / Qn
-
-Only SOC_5-x and Part_1-1 / Part_1-2 files are kept, matching the prior
-Figure1a filtering protocol.
-"""
+"""Figure 1a. SOH distributions for the three cell formats."""
 
 from __future__ import annotations
 
@@ -42,7 +31,7 @@ plt.rcParams.update({
 })
 
 
-RE_DUP_SUFFIX_COPY = re.compile(r"[锛?]\s*\d+\s*[锛?]\s*$")
+RE_DUP_SUFFIX_COPY = re.compile(r"[(（]\s*\d+\s*[)）]\s*$")
 RE_SOC_5_X = re.compile(r"(?i)(?:^|_)soc_5-(55|60|65|70|75|80|85|90)(?:_|\.|$)")
 RE_PART_1 = re.compile(r"(?i)(?:^|_)part_(1-1|1-2)(?:_|\.|$)")
 
@@ -108,8 +97,6 @@ def compute_soh_from_step1_xlsx(xlsx_path: Path) -> Optional[Tuple[float, float,
 
         wb = openpyxl.load_workbook(xlsx_path, read_only=True, data_only=True)
         ws = wb.worksheets[0]
-        # pandas.read_excel(...).values[3, 16] corresponds to Excel cell Q5
-        # when the first row is interpreted as the header.
         raw_q = ws.cell(row=5, column=17).value
         wb.close()
     except Exception:
@@ -166,8 +153,6 @@ def collect_soh_for_group(group_folder: Path, group: LfpGroup) -> Tuple[List[flo
         rows.append({
             "group": group.folder_name,
             "label": group.label,
-            "file_name": fp.name,
-            "file_path": str(fp),
             "SOC_low": 5,
             "SOC_high": int(soc_high) if soc_high is not None else np.nan,
             "SOC_window": f"5-{soc_high}" if soc_high is not None else "",
@@ -411,7 +396,7 @@ def main() -> int:
     parser.add_argument(
         "--step1_root",
         type=str,
-        default=r"E:\Datasets\PulseBat\PulseBat-all-raw\ProcessingData All\step_1_extract workstep sheet",
+        default=None,
         help="Root folder containing Step1 group subfolders.",
     )
     parser.add_argument(
@@ -437,15 +422,15 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    step1_root = Path(args.step1_root)
+    step1_root = Path(args.step1_root) if args.step1_root else None
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     groups = default_groups()
-    if args.from_summary:
+    if args.from_summary or step1_root is None:
         group_sohs, stats_list = load_soh_from_summary(
             summary_csv=Path(args.summary_csv),
-            group_counts_csv=out_dir / "Figure1a_lfp_group_counts.csv",
+            group_counts_csv=Path(args.summary_csv).parent / "Figure1a_lfp_group_counts.csv",
             groups=groups,
         )
         for group, sohs, stats in zip(groups, group_sohs, stats_list):

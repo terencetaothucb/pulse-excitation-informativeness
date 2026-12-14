@@ -1,0 +1,208 @@
+{
+  "material": "20Ah LFP",
+  "label_col": "SOH",
+  "n_samples": 57,
+  "n_features": 14,
+  "features": [
+    "fai_irrev_0.5C__W30__SOC5",
+    "fai_irrev_0.5C__W30__SOC10",
+    "fai_irrev_0.5C__W30__SOC15",
+    "fai_irrev_0.5C__W30__SOC20",
+    "fai_irrev_0.5C__W30__SOC25",
+    "fai_irrev_0.5C__W30__SOC30",
+    "fai_irrev_0.5C__W30__SOC35",
+    "fai_irrev_0.5C__W30__SOC40",
+    "fai_irrev_0.5C__W30__SOC45",
+    "fai_irrev_0.5C__W30__SOC50",
+    "fai_irrev_0.5C__W30__SOC55",
+    "fai_irrev_0.5C__W30__SOC60",
+    "fai_irrev_0.5C__W30__SOC65",
+    "fai_irrev_0.5C__W30__SOC70"
+  ],
+  "feature_spec": {
+    "mode": "grid_family",
+    "name": "exp3__0p5C__W30__all_socs",
+    "widths_ms": [
+      30
+    ],
+    "socs": [
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60,
+      65,
+      70
+    ],
+    "c_rates": [
+      "0.5C"
+    ],
+    "merge_keys": [
+      "Qn",
+      "Q"
+    ]
+  },
+  "data_mode": "grid_family",
+  "block_count": 14,
+  "blocks": [
+    {
+      "width_ms": 30,
+      "soc": 5,
+      "xlsx": "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables/20Ah LFP/LFP_20Ah_W_30.xlsx",
+      "sheet": "SOC5",
+      "n_features": 1,
+      "matched_feature_preview": [
+        "fai_irrev_0.5C"
+      ]
+    },
+    {
+      "width_ms": 30,
+      "soc": 10,
+      "xlsx": "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables/20Ah LFP/LFP_20Ah_W_30.xlsx",
+      "sheet": "SOC10",
+      "n_features": 1,
+      "matched_feature_preview": [
+        "fai_irrev_0.5C"
+      ]
+    },
+    {
+      "width_ms": 30,
+      "soc": 15,
+      "xlsx": "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables/20Ah LFP/LFP_20Ah_W_30.xlsx",
+      "sheet": "SOC15",
+      "n_features": 1,
+      "matched_feature_preview": [
+        "fai_irrev_0.5C"
+      ]
+    },
+    {
+      "width_ms": 30,
+      "soc": 20,
+      "xlsx": "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables/20Ah LFP/LFP_20Ah_W_30.xlsx",
+      "sheet": "SOC20",
+      "n_features": 1,
+      "matched_feature_preview": [
+        "fai_irrev_0.5C"
+      ]
+    },
+    {
+      "width_ms": 30,
+      "soc": 25,
+      "xlsx": "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables/20Ah LFP/LFP_20Ah_W_30.xlsx",
+      "sheet": "SOC25",
+      "n_features": 1,
+      "matched_feature_preview": [
+        "fai_irrev_0.5C"
+      ]
+    },
+    {
+      "width_ms": 30,
+      "soc": 30,
+      "xlsx": "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables/20Ah LFP/LFP_20Ah_W_30.xlsx",
+      "sheet": "SOC30",
+      "n_features": 1,
+      "matched_feature_preview": [
+        "fai_irrev_0.5C"
+      ]
+    },
+    {
+      "width_ms": 30,
+      "soc": 35,
+      "xlsx": "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables/20Ah LFP/LFP_20Ah_W_30.xlsx",
+      "sheet": "SOC35",
+      "n_features": 1,
+      "matched_feature_preview": [
+        "fai_irrev_0.5C"
+      ]
+    },
+    {
+      "width_ms": 30,
+      "soc": 40,
+      "xlsx": "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables/20Ah LFP/LFP_20Ah_W_30.xlsx",
+      "sheet": "SOC40",
+      "n_features": 1,
+      "matched_feature_preview": [
+        "fai_irrev_0.5C"
+      ]
+    },
+    {
+      "width_ms": 30,
+      "soc": 45,
+      "xlsx": "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables/20Ah LFP/LFP_20Ah_W_30.xlsx",
+      "sheet": "SOC45",
+      "n_features": 1,
+      "matched_feature_preview": [
+        "fai_irrev_0.5C"
+      ]
+    },
+    {
+      "width_ms": 30,
+      "soc": 50,
+      "xlsx": "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables/20Ah LFP/LFP_20Ah_W_30.xlsx",
+      "sheet": "SOC50",
+      "n_features": 1,
+      "matched_feature_preview": [
+        "fai_irrev_0.5C"
+      ]
+    },
+    {
+      "width_ms": 30,
+      "soc": 55,
+      "xlsx": "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables/20Ah LFP/LFP_20Ah_W_30.xlsx",
+      "sheet": "SOC55",
+      "n_features": 1,
+      "matched_feature_preview": [
+        "fai_irrev_0.5C"
+      ]
+    },
+    {
+      "width_ms": 30,
+      "soc": 60,
+      "xlsx": "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables/20Ah LFP/LFP_20Ah_W_30.xlsx",
+      "sheet": "SOC60",
+      "n_features": 1,
+      "matched_feature_preview": [
+        "fai_irrev_0.5C"
+      ]
+    },
+    {
+      "width_ms": 30,
+      "soc": 65,
+      "xlsx": "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables/20Ah LFP/LFP_20Ah_W_30.xlsx",
+      "sheet": "SOC65",
+      "n_features": 1,
+      "matched_feature_preview": [
+        "fai_irrev_0.5C"
+      ]
+    },
+    {
+      "width_ms": 30,
+      "soc": 70,
+      "xlsx": "01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables/20Ah LFP/LFP_20Ah_W_30.xlsx",
+      "sheet": "SOC70",
+      "n_features": 1,
+      "matched_feature_preview": [
+        "fai_irrev_0.5C"
+      ]
+    }
+  ],
+  "merge_keys": [
+    "Qn",
+    "Q"
+  ],
+  "y_min": 0.76375,
+  "y_max": 0.8255250000000001,
+  "y_mean": 0.7955348245614035,
+  "y_std": 0.015941645256308812,
+  "torch_available": true,
+  "case_status": "completed",
+  "case_status_reason": "All requested model/seed runs completed.",
+  "successful_metric_rows": 21
+}
