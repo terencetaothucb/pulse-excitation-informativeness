@@ -249,5 +249,8 @@ The [dataset record](https://doi.org/10.5281/zenodo.25181307) lists support
 from the Swedish Research Council (2023-04314) and the European Union's
 Horizon Europe Marie Skłodowska-Curie Actions (101283078 and 101131278).
 
-Please cite the study above and [Zenodo version 2.0.0](https://doi.org/10.5281/zenodo.25181307).
+The manuscript is currently in preparation. Once the article is published,
+please cite it if you use this code or dataset in your research.
+
+If you use the dataset, please also cite [Zenodo version 2.0.0](https://doi.org/10.5281/zenodo.25181307).
 The code is distributed under the [MIT license](LICENSE).
