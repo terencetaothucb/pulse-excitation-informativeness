@@ -18,7 +18,7 @@ accurately voltage responses to different pulse protocols predict remaining capa
 The sample comprises 102, 56 and 96 lithium iron phosphate (LFP) cells of nominal
 capacity 20, 35 and 68 Ah, respectively.
 
-- [Raw data on Zenodo, v2.0.0](https://doi.org/10.5281/zenodo.25181307)(https://zenodo.org/records/25181307) · [Download and place the files](#raw-data-setup) (https://zenodo.org/records/25181307)
+- [Raw data on Zenodo, v2.0.0](https://doi.org/10.5281/zenodo.25181307)(https://zenodo.org/records/25181307) · [Download and place the files](#raw-data-setup) 
 - [Code on GitHub](https://github.com/terencetaothucb/pulse-excitation-informativeness)
 - [Processed inputs](01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables)
 - [Experiments](02_Model_Experiment_Codes_with_Data)
