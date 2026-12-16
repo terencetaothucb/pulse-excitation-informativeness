@@ -2,7 +2,7 @@
 
 This repository contains the processing and modelling code, 30 model-input workbooks, four example runs and source data for the five main figures. The study compares how accurately voltage responses to different pulse protocols predict remaining capacity. The sample comprises 102, 56 and 96 lithium iron phosphate (LFP) cells of nominal capacity 20, 35 and 68 Ah, respectively.
 
-- [Raw data on Zenodo, v2.0.0](https://doi.org/10.5281/zenodo.25284388)(https://zenodo.org/records/25284388) · [Download and place the files](#2-raw-data-setup)
+- [Raw data on Zenodo, v1.0.0](https://zenodo.org/records/25284388) · [Download and place the files](#2-raw-data-setup)
 - [Code on GitHub](https://github.com/terencetaothucb/pulse-excitation-informativeness)
 - [Processed inputs](01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables)
 - [Experiments](02_Model_Experiment_Codes_with_Data)
@@ -21,32 +21,34 @@ python "$prep/step_4_model_inputs.py" --verify
 
 ## 2. Raw data setup
 
-Download the ZIP and the separate **68 Ah B6 workbook** from [Zenodo 2.0.0](https://zenodo.org/records/25284388). Both are required for raw processing. The two dictionaries are optional references for the original worksheet names, column headings and labels. Keep the Excel files unchanged.
+The [Zenodo dataset (v1.0.0)](https://zenodo.org/records/25284388) is a single 7z archive split into 18 parts. It includes both 68 Ah B6 workbooks and the two Chinese-to-English dictionaries.
 
-1. Create `Data` in the repository root. Extract `01_RawData_LFP.zip` there with a ZIP64-compatible tool. Keep exactly one `01_RawData_LFP` directory level.
-2. Place the separate B6 workbook directly in `68Ah LFP` as shown below. Keep the B6 workbook containing `SOC_50.5650` from the archive as well.
-3. If you downloaded the dictionaries, place them beside the extracted folder. The scripts read the instrument's original Chinese workstep sheet by name.
+### 2.1 Extract the split archive
+
+1. Download all 18 files from `01_RawData_LFP.7z.001` through `01_RawData_LFP.7z.018` into the same folder. Keep the original filenames.
+2. Create a `Data` folder in the repository root. In 7-Zip File Manager, select only `01_RawData_LFP.7z.001` and click **Test**. If the test fails, check for missing parts and compare each file's MD5 checksum with the value listed on Zenodo.
+3. Once the test passes, select `01_RawData_LFP.7z.001` and click **Extract**. Set the destination to the repository's `Data` folder. 7-Zip reads the remaining parts automatically. The archive already contains the `01_RawData_LFP` folder.
+
+### 2.2 Check the extracted files
+
+Verify that the three cell folders are directly under `Data/01_RawData_LFP/` and that both B6 workbooks are present.
 
 ```text
 Data/
-├── 01_RawData_LFP/
-│   ├── 20Ah LFP/
-│   ├── 35Ah LFP/
-│   └── 68Ah LFP/
-│       ├── LFP_C_68_B_6_SOC_5-80_Part_1-1_ID_02HCB68111211Y88F0000101.xlsx
-│       └── ... other workbooks, including B6 at 50.5650% SOC
-├── Chinese_to_English_Dictionary.csv
-└── Chinese_to_English_Dictionary.json
+└── 01_RawData_LFP/
+    ├── 20Ah LFP/
+    ├── 35Ah LFP/
+    ├── 68Ah LFP/
+    │   ├── LFP_C_68_B_6_SOC_5-80_Part_1-1_ID_02HCB68111211Y88F0000101.xlsx
+    │   ├── LFP_C_68_B_6_SOC_50.5650_Part_1-1_ID_02HCB68111211Y88F0000101.xlsx
+    │   └── ... other workbooks
+    ├── Chinese_to_English_Dictionary.csv
+    └── Chinese_to_English_Dictionary.json
 ```
 
-The added workbook contains the discrete 5%–80% SOC measurements for 68 Ah cell B6 (16 setpoints × 10 pulse widths). These 160 response rows are already included in the distributed model inputs.
+Keep the Excel files unchanged. The B6 workbook containing `SOC_5-80` covers the discrete 5%–80% SOC measurements for 68 Ah cell B6 (16 setpoints × 10 pulse widths). These 160 response rows are already included in the distributed model inputs. The workbook containing `SOC_50.5650` records a separate random-SOC measurement.
 
-| Download | MD5 |
-| --- | --- |
-| Original ZIP archive | `9eecd9a65b50fd8eaf8728befce15088` |
-| Additional B6 workbook | `9d057743b06d28f111e8728206c68dc9` |
-| Dictionary CSV | `c16d0d3ca341e35b6659a47c1cb1a0de` |
-| Dictionary JSON | `3d05cbd41e94b88e804fccf818e0a868` |
+The two dictionaries are optional references for the original worksheet names, column headings and labels. The scripts read the instrument's original Chinese workstep sheet by name.
 
 ## 3. Data coverage
 
@@ -166,8 +168,8 @@ Plot scripts can write regenerated CSVs beside the inputs. Use `--out_dir` with 
 
 ## 7. Funding and citation
 
-The [dataset record](https://doi.org/10.5281/zenodo.25181307) lists support from  the European Union's Horizon Europe Marie Skłodowska-Curie Actions (101283078).
+The [dataset record](https://doi.org/10.5281/zenodo.25284388) lists support from  the European Union's Horizon Europe Marie Skłodowska-Curie Actions (101283078).
 
 The manuscript is currently in preparation. Once the article is published, please cite it if you use this code or dataset in your research.
 
-If you use the dataset, please also cite [Zenodo version 2.0.0](https://doi.org/10.5281/zenodo.25181307). The code is distributed under the [MIT license](LICENSE).
+If you use the dataset, please also cite [Zenodo version 1.0.0](https://doi.org/10.5281/zenodo.25284388). The code is distributed under the [MIT license](LICENSE).
