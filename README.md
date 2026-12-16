@@ -1,17 +1,3 @@
-# The informativeness of pulse excitation for quantifying capacity loss in retired lithium-ion batteries
-
-Shengyu Tao<sup>1,2</sup>\*, Chunqiu Xia<sup>1</sup>, Chen Liang<sup>1</sup>, Yining Tang<sup>1,2</sup>\*, Shida Jiang<sup>3</sup>,
-Jaewoong Lee<sup>3</sup>, Muran Yu<sup>2,4</sup>, Jie Wang<sup>2,4</sup>, Daoyi Dong<sup>5</sup> and Huadong Mo<sup>1,2</sup>\*
-
-1. Resilient Intelligent Systems for Clean Energy Research Hub, University of New South Wales, Australia
-2. Sustainable Social and Industrial Infrastructure Collaboratory, Stanford University, USA
-3. Department of Civil and Environmental Engineering, University of California, Berkeley, USA
-4. Center for Sustainable Development and Global Competitiveness, Stanford University, USA
-5. Australian Artificial Intelligence Institute, University of Technology Sydney, Australia
-
-Corresponding authors (\*) are [Shengyu Tao](mailto:shengyu.tao@stanford.edu),
-[Yining Tang](mailto:annatang@stanford.edu) and [Huadong Mo](mailto:huadong.mo@unsw.edu.au).
-
 This repository contains the processing and modelling code, 30 model-input workbooks,
 four example runs and source data for the five main figures. The study compares how
 accurately voltage responses to different pulse protocols predict remaining capacity.
