@@ -2,7 +2,7 @@
 
 This repository contains the processing and modelling code, 30 model-input workbooks, four example runs and source data for the five main figures. The study compares how accurately voltage responses to different pulse protocols predict remaining capacity. The sample comprises 102, 56 and 96 lithium iron phosphate (LFP) cells of nominal capacity 20, 35 and 68 Ah, respectively.
 
-- [Raw data on Zenodo, v2.0.0](https://doi.org/10.5281/zenodo.25181307)(https://zenodo.org/records/25181307) · [Download and place the files](#2-raw-data-setup)
+- [Raw data on Zenodo, v2.0.0](https://doi.org/10.5281/zenodo.25284388)(https://zenodo.org/records/25284388) · [Download and place the files](#2-raw-data-setup)
 - [Code on GitHub](https://github.com/terencetaothucb/pulse-excitation-informativeness)
 - [Processed inputs](01_Data_preprocessing_codes_with_Data/Data_Model_Input_Feature_Tables)
 - [Experiments](02_Model_Experiment_Codes_with_Data)
@@ -21,7 +21,7 @@ python "$prep/step_4_model_inputs.py" --verify
 
 ## 2. Raw data setup
 
-Download the ZIP and the separate **68 Ah B6 workbook** from [Zenodo 2.0.0](https://zenodo.org/records/25181307). Both are required for raw processing. The two dictionaries are optional references for the original worksheet names, column headings and labels. Keep the Excel files unchanged.
+Download the ZIP and the separate **68 Ah B6 workbook** from [Zenodo 2.0.0](https://zenodo.org/records/25284388). Both are required for raw processing. The two dictionaries are optional references for the original worksheet names, column headings and labels. Keep the Excel files unchanged.
 
 1. Create `Data` in the repository root. Extract `01_RawData_LFP.zip` there with a ZIP64-compatible tool. Keep exactly one `01_RawData_LFP` directory level.
 2. Place the separate B6 workbook directly in `68Ah LFP` as shown below. Keep the B6 workbook containing `SOC_50.5650` from the archive as well.
