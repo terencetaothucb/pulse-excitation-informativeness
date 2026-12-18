@@ -1,106 +1,106 @@
-﻿plot_component,model,feature_strategy,feature_strategy_short,material,mae,mae_std,fit_time_s,pred_time_us,pred_time_s,total_time_s
-mae_bar_summary,linear,Combinational C-Rate,Comb.-C,,0.028524221607014764,0.004679348,,,,
-mae_bar_summary,linear,Combinational Width,Comb.-W,,0.0251083558187824,0.0043025070000000006,,,,
-mae_bar_summary,linear,Combinational SOC,Comb.-SOC,,0.024051817455633284,0.004300118,,,,
-mae_bar_summary,rf,Combinational C-Rate,Comb.-C,,0.02825080616401915,0.0053673025,,,,
-mae_bar_summary,rf,Combinational Width,Comb.-W,,0.023429775,0.004823901,,,,
-mae_bar_summary,rf,Combinational SOC,Comb.-SOC,,0.023019818468159106,0.0045120805,,,,
-mae_bar_summary,xgb,Combinational C-Rate,Comb.-C,,0.03243507262981872,0.006380312,,,,
-mae_bar_summary,xgb,Combinational Width,Comb.-W,,0.026917903121800812,0.005452727500000001,,,,
+plot_component,model,feature_strategy,feature_strategy_short,material,mae,mae_std,fit_time_s,pred_time_us,pred_time_s,total_time_s
+mae_bar_summary,linear,Combinational C-Rate,Comb.-C,,0.029062968537181398,0.0046188685,,,,
+mae_bar_summary,linear,Combinational Width,Comb.-W,,0.025650245,0.004249794,,,,
+mae_bar_summary,linear,Combinational SOC,Comb.-SOC,,0.02405181745563325,0.004300118,,,,
+mae_bar_summary,rf,Combinational C-Rate,Comb.-C,,0.029053608154342152,0.0053220895,,,,
+mae_bar_summary,rf,Combinational Width,Comb.-W,,0.0244221593253965,0.004751156,,,,
+mae_bar_summary,rf,Combinational SOC,Comb.-SOC,,0.0230198184681591,0.0045120805,,,,
+mae_bar_summary,xgb,Combinational C-Rate,Comb.-C,,0.033366736,0.0062458795,,,,
+mae_bar_summary,xgb,Combinational Width,Comb.-W,,0.0279979848708161,0.00535235,,,,
 mae_bar_summary,xgb,Combinational SOC,Comb.-SOC,,0.0263312095,0.0050485354999999996,,,,
-mae_bar_summary,gpr,Combinational C-Rate,Comb.-C,,0.03875650471428573,0.005941929,,,,
-mae_bar_summary,gpr,Combinational Width,Comb.-W,,0.0373977775,0.006097618000000001,,,,
-mae_bar_summary,gpr,Combinational SOC,Comb.-SOC,,0.03507227513227512,0.0056922975,,,,
-mae_bar_summary,mlp,Combinational C-Rate,Comb.-C,,0.03556253832242172,0.010744788227961447,,,,
-mae_bar_summary,mlp,Combinational Width,Comb.-W,,0.036559431,0.01236386666861067,,,,
-mae_bar_summary,mlp,Combinational SOC,Comb.-SOC,,0.037540399017420206,0.012147682953241534,,,,
-mae_bar_summary,transformer,Combinational C-Rate,Comb.-C,,0.030389336000000003,0.007610551,,,,
-mae_bar_summary,transformer,Combinational Width,Comb.-W,,0.029688935,0.007465536,,,,
-mae_bar_summary,transformer,Combinational SOC,Comb.-SOC,,0.02742514378484113,0.0067013165,,,,
-mae_bar_summary,informer,Combinational C-Rate,Comb.-C,,0.029312191495478042,0.006960237,,,,
-mae_bar_summary,informer,Combinational Width,Comb.-W,,0.0287538915,0.0067573635,,,,
-mae_bar_summary,informer,Combinational SOC,Comb.-SOC,,0.026732500454976944,0.0061110345,,,,
-material_overlap_points,linear,Combinational C-Rate,Comb.-C,20Ah LFP,0.015447901375221906,,,,,
-material_overlap_points,linear,Combinational C-Rate,Comb.-C,35Ah LFP,0.035069007,,,,,
+mae_bar_summary,gpr,Combinational C-Rate,Comb.-C,,0.03920239398711385,0.005858799,,,,
+mae_bar_summary,gpr,Combinational Width,Comb.-W,,0.0381469076256203,0.006018154,,,,
+mae_bar_summary,gpr,Combinational SOC,Comb.-SOC,,0.0350722751322751,0.0056922975,,,,
+mae_bar_summary,mlp,Combinational C-Rate,Comb.-C,,0.035114261029258895,0.01050644761951975,,,,
+mae_bar_summary,mlp,Combinational Width,Comb.-W,,0.03612107,0.0121414550279325,,,,
+mae_bar_summary,mlp,Combinational SOC,Comb.-SOC,,0.03754039901742015,0.0121476829532415,,,,
+mae_bar_summary,transformer,Combinational C-Rate,Comb.-C,,0.030619809169750302,0.007481197,,,,
+mae_bar_summary,transformer,Combinational Width,Comb.-W,,0.0300074247470734,0.00735884,,,,
+mae_bar_summary,transformer,Combinational SOC,Comb.-SOC,,0.0274251437848411,0.0067013165,,,,
+mae_bar_summary,informer,Combinational C-Rate,Comb.-C,,0.02974207203642215,0.0067964055,,,,
+mae_bar_summary,informer,Combinational Width,Comb.-W,,0.0291469940837224,0.006636783,,,,
+mae_bar_summary,informer,Combinational SOC,Comb.-SOC,,0.0267325004549769,0.0061110345,,,,
+material_overlap_points,linear,Combinational C-Rate,Comb.-C,20Ah LFP,0.01544790137522185,,,,,
+material_overlap_points,linear,Combinational C-Rate,Comb.-C,35Ah LFP,0.0357474615,,,,,
 material_overlap_points,linear,Combinational C-Rate,Comb.-C,68Ah LFP,0.0391926222714246,,,,,
-material_overlap_points,linear,Combinational Width,Comb.-W,20Ah LFP,0.014866734807126133,,,,,
-material_overlap_points,linear,Combinational Width,Comb.-W,35Ah LFP,0.0342008625,,,,,
+material_overlap_points,linear,Combinational Width,Comb.-W,20Ah LFP,0.0148667348071261,,,,,
+material_overlap_points,linear,Combinational Width,Comb.-W,35Ah LFP,0.034661516,,,,,
 material_overlap_points,linear,Combinational Width,Comb.-W,68Ah LFP,0.032780521,,,,,
-material_overlap_points,linear,Combinational SOC,Comb.-SOC,20Ah LFP,0.014885074172780923,,,,,
+material_overlap_points,linear,Combinational SOC,Comb.-SOC,20Ah LFP,0.0148850741727809,,,,,
 material_overlap_points,linear,Combinational SOC,Comb.-SOC,35Ah LFP,0.031918871,,,,,
-material_overlap_points,linear,Combinational SOC,Comb.-SOC,68Ah LFP,0.032627432182666595,,,,,
-material_overlap_points,rf,Combinational C-Rate,Comb.-C,20Ah LFP,0.015601414996693912,,,,,
-material_overlap_points,rf,Combinational C-Rate,Comb.-C,35Ah LFP,0.036926336000000004,,,,,
-material_overlap_points,rf,Combinational C-Rate,Comb.-C,68Ah LFP,0.03899384393709651,,,,,
-material_overlap_points,rf,Combinational Width,Comb.-W,20Ah LFP,0.014978742460317789,,,,,
-material_overlap_points,rf,Combinational Width,Comb.-W,35Ah LFP,0.034609118288171106,,,,,
-material_overlap_points,rf,Combinational Width,Comb.-W,68Ah LFP,0.030813489276960957,,,,,
-material_overlap_points,rf,Combinational SOC,Comb.-SOC,20Ah LFP,0.014827187996032021,,,,,
-material_overlap_points,rf,Combinational SOC,Comb.-SOC,35Ah LFP,0.03313807178543063,,,,,
-material_overlap_points,rf,Combinational SOC,Comb.-SOC,68Ah LFP,0.02912922221201003,,,,,
-material_overlap_points,xgb,Combinational C-Rate,Comb.-C,20Ah LFP,0.018318520534233097,,,,,
-material_overlap_points,xgb,Combinational C-Rate,Comb.-C,35Ah LFP,0.042889499,,,,,
+material_overlap_points,linear,Combinational SOC,Comb.-SOC,68Ah LFP,0.032627432182666546,,,,,
+material_overlap_points,rf,Combinational C-Rate,Comb.-C,20Ah LFP,0.01560141499669385,,,,,
+material_overlap_points,rf,Combinational C-Rate,Comb.-C,35Ah LFP,0.0374982265,,,,,
+material_overlap_points,rf,Combinational C-Rate,Comb.-C,68Ah LFP,0.0389938439370965,,,,,
+material_overlap_points,rf,Combinational Width,Comb.-W,20Ah LFP,0.0149787424603177,,,,,
+material_overlap_points,rf,Combinational Width,Comb.-W,35Ah LFP,0.035215147,,,,,
+material_overlap_points,rf,Combinational Width,Comb.-W,68Ah LFP,0.0308134892769609,,,,,
+material_overlap_points,rf,Combinational SOC,Comb.-SOC,20Ah LFP,0.014827187996032,,,,,
+material_overlap_points,rf,Combinational SOC,Comb.-SOC,35Ah LFP,0.0331380717854306,,,,,
+material_overlap_points,rf,Combinational SOC,Comb.-SOC,68Ah LFP,0.029129222212010003,,,,,
+material_overlap_points,xgb,Combinational C-Rate,Comb.-C,20Ah LFP,0.01831852053423305,,,,,
+material_overlap_points,xgb,Combinational C-Rate,Comb.-C,35Ah LFP,0.043788534000000004,,,,,
 material_overlap_points,xgb,Combinational C-Rate,Comb.-C,68Ah LFP,0.0423333285,,,,,
-material_overlap_points,xgb,Combinational Width,Comb.-W,20Ah LFP,0.016476383196512873,,,,,
-material_overlap_points,xgb,Combinational Width,Comb.-W,35Ah LFP,0.0386665035,,,,,
+material_overlap_points,xgb,Combinational Width,Comb.-W,20Ah LFP,0.0164763831965128,,,,,
+material_overlap_points,xgb,Combinational Width,Comb.-W,35Ah LFP,0.039645105,,,,,
 material_overlap_points,xgb,Combinational Width,Comb.-W,68Ah LFP,0.035673469,,,,,
 material_overlap_points,xgb,Combinational SOC,Comb.-SOC,20Ah LFP,0.0166093745,,,,,
-material_overlap_points,xgb,Combinational SOC,Comb.-SOC,35Ah LFP,0.03750539335428056,,,,,
-material_overlap_points,xgb,Combinational SOC,Comb.-SOC,68Ah LFP,0.03380938074917353,,,,,
-material_overlap_points,gpr,Combinational C-Rate,Comb.-C,20Ah LFP,0.014533143630068617,,,,,
-material_overlap_points,gpr,Combinational C-Rate,Comb.-C,35Ah LFP,0.040574329,,,,,
+material_overlap_points,xgb,Combinational SOC,Comb.-SOC,35Ah LFP,0.03750539335428055,,,,,
+material_overlap_points,xgb,Combinational SOC,Comb.-SOC,68Ah LFP,0.0338093807491735,,,,,
+material_overlap_points,gpr,Combinational C-Rate,Comb.-C,20Ah LFP,0.0145331436300686,,,,,
+material_overlap_points,gpr,Combinational C-Rate,Comb.-C,35Ah LFP,0.04061828678573985,,,,,
 material_overlap_points,gpr,Combinational C-Rate,Comb.-C,68Ah LFP,0.0518963275,,,,,
-material_overlap_points,gpr,Combinational Width,Comb.-W,20Ah LFP,0.015129372725708457,,,,,
-material_overlap_points,gpr,Combinational Width,Comb.-W,35Ah LFP,0.04034179289112862,,,,,
+material_overlap_points,gpr,Combinational Width,Comb.-W,20Ah LFP,0.0151293727257084,,,,,
+material_overlap_points,gpr,Combinational Width,Comb.-W,35Ah LFP,0.0405220162709799,,,,,
 material_overlap_points,gpr,Combinational Width,Comb.-W,68Ah LFP,0.051876309,,,,,
-material_overlap_points,gpr,Combinational SOC,Comb.-SOC,20Ah LFP,0.014166006616420146,,,,,
-material_overlap_points,gpr,Combinational SOC,Comb.-SOC,35Ah LFP,0.04019921619534023,,,,,
+material_overlap_points,gpr,Combinational SOC,Comb.-SOC,20Ah LFP,0.0141660066164201,,,,,
+material_overlap_points,gpr,Combinational SOC,Comb.-SOC,35Ah LFP,0.0401992161953402,,,,,
 material_overlap_points,gpr,Combinational SOC,Comb.-SOC,68Ah LFP,0.051406586000000004,,,,,
-material_overlap_points,mlp,Combinational C-Rate,Comb.-C,20Ah LFP,0.016197359193733333,,,,,
-material_overlap_points,mlp,Combinational C-Rate,Comb.-C,35Ah LFP,0.0447208405,,,,,
-material_overlap_points,mlp,Combinational C-Rate,Comb.-C,68Ah LFP,0.04427124558989928,,,,,
+material_overlap_points,mlp,Combinational C-Rate,Comb.-C,20Ah LFP,0.0161973591937333,,,,,
+material_overlap_points,mlp,Combinational C-Rate,Comb.-C,35Ah LFP,0.0445847935944715,,,,,
+material_overlap_points,mlp,Combinational C-Rate,Comb.-C,68Ah LFP,0.044271245589899255,,,,,
 material_overlap_points,mlp,Combinational Width,Comb.-W,20Ah LFP,0.016468038,,,,,
-material_overlap_points,mlp,Combinational Width,Comb.-W,35Ah LFP,0.0487738615,,,,,
+material_overlap_points,mlp,Combinational Width,Comb.-W,35Ah LFP,0.048332793,,,,,
 material_overlap_points,mlp,Combinational Width,Comb.-W,68Ah LFP,0.045264766,,,,,
 material_overlap_points,mlp,Combinational SOC,Comb.-SOC,20Ah LFP,0.0162797025,,,,,
-material_overlap_points,mlp,Combinational SOC,Comb.-SOC,35Ah LFP,0.04457085117471456,,,,,
-material_overlap_points,mlp,Combinational SOC,Comb.-SOC,68Ah LFP,0.04822385089051827,,,,,
-material_overlap_points,transformer,Combinational C-Rate,Comb.-C,20Ah LFP,0.0158863354751042,,,,,
-material_overlap_points,transformer,Combinational C-Rate,Comb.-C,35Ah LFP,0.0374637095,,,,,
+material_overlap_points,mlp,Combinational SOC,Comb.-SOC,35Ah LFP,0.04457085117471455,,,,,
+material_overlap_points,mlp,Combinational SOC,Comb.-SOC,68Ah LFP,0.04822385089051825,,,,,
+material_overlap_points,transformer,Combinational C-Rate,Comb.-C,20Ah LFP,0.01588633547510415,,,,,
+material_overlap_points,transformer,Combinational C-Rate,Comb.-C,35Ah LFP,0.038058713,,,,,
 material_overlap_points,transformer,Combinational C-Rate,Comb.-C,68Ah LFP,0.041199057,,,,,
 material_overlap_points,transformer,Combinational Width,Comb.-W,20Ah LFP,0.015797642,,,,,
-material_overlap_points,transformer,Combinational Width,Comb.-W,35Ah LFP,0.036359954,,,,,
+material_overlap_points,transformer,Combinational Width,Comb.-W,35Ah LFP,0.036966336,,,,,
 material_overlap_points,transformer,Combinational Width,Comb.-W,68Ah LFP,0.039899068,,,,,
-material_overlap_points,transformer,Combinational SOC,Comb.-SOC,20Ah LFP,0.015559376292455776,,,,,
+material_overlap_points,transformer,Combinational SOC,Comb.-SOC,20Ah LFP,0.01555937629245575,,,,,
 material_overlap_points,transformer,Combinational SOC,Comb.-SOC,35Ah LFP,0.035432939499999996,,,,,
 material_overlap_points,transformer,Combinational SOC,Comb.-SOC,68Ah LFP,0.034901284121909404,,,,,
-material_overlap_points,informer,Combinational C-Rate,Comb.-C,20Ah LFP,0.015188036338034136,,,,,
-material_overlap_points,informer,Combinational C-Rate,Comb.-C,35Ah LFP,0.03621378891373252,,,,,
+material_overlap_points,informer,Combinational C-Rate,Comb.-C,20Ah LFP,0.0151880363380341,,,,,
+material_overlap_points,informer,Combinational C-Rate,Comb.-C,35Ah LFP,0.036807503,,,,,
 material_overlap_points,informer,Combinational C-Rate,Comb.-C,68Ah LFP,0.0407992405,,,,,
-material_overlap_points,informer,Combinational Width,Comb.-W,20Ah LFP,0.015177088295618694,,,,,
-material_overlap_points,informer,Combinational Width,Comb.-W,35Ah LFP,0.035498310051418486,,,,,
+material_overlap_points,informer,Combinational Width,Comb.-W,20Ah LFP,0.0151770882956186,,,,,
+material_overlap_points,informer,Combinational Width,Comb.-W,35Ah LFP,0.036040377,,,,,
 material_overlap_points,informer,Combinational Width,Comb.-W,68Ah LFP,0.039504368,,,,,
-material_overlap_points,informer,Combinational SOC,Comb.-SOC,20Ah LFP,0.014915613937832068,,,,,
+material_overlap_points,informer,Combinational SOC,Comb.-SOC,20Ah LFP,0.01491561393783205,,,,,
 material_overlap_points,informer,Combinational SOC,Comb.-SOC,35Ah LFP,0.034656477500000005,,,,,
 material_overlap_points,informer,Combinational SOC,Comb.-SOC,68Ah LFP,0.034437554999999995,,,,,
-compute_time_summary,linear,Combinational C-Rate,Comb.-C,,,,0.0009819305,9.985118461037544,9.985118461037544e-06,0.0009919156184610375
-compute_time_summary,linear,Combinational Width,Comb.-W,,,,0.000995615,10.367711527376539,1.0367711527376539e-05,0.0010059827115273766
+compute_time_summary,linear,Combinational C-Rate,Comb.-C,,,,0.0009823935,9.921906166785085,9.921906166785086e-06,0.000992315406166785
+compute_time_summary,linear,Combinational Width,Comb.-W,,,,0.000995895,10.28935075737536,1.028935075737536e-05,0.0010061843507573752
 compute_time_summary,linear,Combinational SOC,Comb.-SOC,,,,0.0010047575,13.40057185318853,1.3400571853188531e-05,0.0010181580718531885
-compute_time_summary,rf,Combinational C-Rate,Comb.-C,,,,0.517807992772862,4475.005102688032,0.004475005102688032,0.5222829978755501
-compute_time_summary,rf,Combinational Width,Comb.-W,,,,0.5191196363011028,4704.082931375709,0.004704082931375709,0.5238237192324785
+compute_time_summary,rf,Combinational C-Rate,Comb.-C,,,,0.5176771602709778,4467.724050444207,0.004467724050444207,0.5221448843214219
+compute_time_summary,rf,Combinational Width,Comb.-W,,,,0.5191116579808295,4545.497545041144,0.004545497545041144,0.5236571555258707
 compute_time_summary,rf,Combinational SOC,Comb.-SOC,,,,0.5208921529701911,5315.184839197345,0.005315184839197345,0.5262073378093884
-compute_time_summary,xgb,Combinational C-Rate,Comb.-C,,,,0.24657680903328583,76.65831529136216,7.665831529136216e-05,0.24665346734857718
-compute_time_summary,xgb,Combinational Width,Comb.-W,,,,0.18520103802438825,71.10070857813194,7.110070857813194e-05,0.18527213873296638
-compute_time_summary,xgb,Combinational SOC,Comb.-SOC,,,,0.19755976152373478,72.08598600257011,7.20859860025701e-05,0.19763184750973734
-compute_time_summary,gpr,Combinational C-Rate,Comb.-C,,,,0.02903223701287061,18.507777713239193,1.8507777713239194e-05,0.029050744790583848
-compute_time_summary,gpr,Combinational Width,Comb.-W,,,,0.027082841556500762,18.618528510590917,1.8618528510590916e-05,0.027101460085011353
-compute_time_summary,gpr,Combinational SOC,Comb.-SOC,,,,0.025336004758333953,22.16021918381254,2.216021918381254e-05,0.025358164977517767
-compute_time_summary,mlp,Combinational C-Rate,Comb.-C,,,,0.2078392639523372,21.668564142218155,2.1668564142218156e-05,0.2078609325164794
-compute_time_summary,mlp,Combinational Width,Comb.-W,,,,0.23053283902117983,21.70341138384844,2.170341138384844e-05,0.23055454243256368
-compute_time_summary,mlp,Combinational SOC,Comb.-SOC,,,,0.22058526595355943,27.063060163830716,2.7063060163830716e-05,0.22061232901372327
-compute_time_summary,transformer,Combinational C-Rate,Comb.-C,,,,0.7341978407348506,81.37602417264134,8.137602417264133e-05,0.7342792167590233
-compute_time_summary,transformer,Combinational Width,Comb.-W,,,,0.7324014083133079,82.15047235257532,8.215047235257533e-05,0.7324835587856605
+compute_time_summary,xgb,Combinational C-Rate,Comb.-C,,,,0.24761269445298234,76.25231020418661,7.625231020418661e-05,0.24768894676318653
+compute_time_summary,xgb,Combinational Width,Comb.-W,,,,0.1865196130238473,70.78137908441326,7.078137908441326e-05,0.18659039440293174
+compute_time_summary,xgb,Combinational SOC,Comb.-SOC,,,,0.1975597615237347,72.08598600257011,7.20859860025701e-05,0.19763184750973725
+compute_time_summary,gpr,Combinational C-Rate,Comb.-C,,,,0.0291823722654953,18.37525794851697,1.837525794851697e-05,0.02920074752344382
+compute_time_summary,gpr,Combinational Width,Comb.-W,,,,0.02741063,18.45282968133688,1.845282968133688e-05,0.027429082829681335
+compute_time_summary,gpr,Combinational SOC,Comb.-SOC,,,,0.02533600475833395,22.16021918381254,2.216021918381254e-05,0.025358164977517764
+compute_time_summary,mlp,Combinational C-Rate,Comb.-C,,,,0.20999635249609125,21.49242500308901,2.149242500308901e-05,0.21001784492109435
+compute_time_summary,mlp,Combinational Width,Comb.-W,,,,0.2327173145022243,21.593249402940277,2.1593249402940277e-05,0.23273890775162723
+compute_time_summary,mlp,Combinational SOC,Comb.-SOC,,,,0.2205852659535594,27.063060163830716,2.7063060163830716e-05,0.22061232901372324
+compute_time_summary,transformer,Combinational C-Rate,Comb.-C,,,,0.7424214720332624,81.07013709433647,8.107013709433647e-05,0.7425025421703567
+compute_time_summary,transformer,Combinational Width,Comb.-W,,,,0.7412985439877957,81.60276584,8.160276584e-05,0.7413801467536357
 compute_time_summary,transformer,Combinational SOC,Comb.-SOC,,,,0.6382164332317188,110.35907248567258,0.00011035907248567258,0.6383267923042045
-compute_time_summary,informer,Combinational C-Rate,Comb.-C,,,,0.8766748087364249,93.99947302881628,9.399947302881628e-05,0.8767688082094537
-compute_time_summary,informer,Combinational Width,Comb.-W,,,,0.8891170773106434,95.05734411118661,9.50573441111866e-05,0.8892121346547546
+compute_time_summary,informer,Combinational C-Rate,Comb.-C,,,,0.8955969039977489,93.63081833140981,9.36308183314098e-05,0.8956905348160803
+compute_time_summary,informer,Combinational Width,Comb.-W,,,,0.9011040343903004,94.41287838853896,9.441287838853895e-05,0.9011984472686889
 compute_time_summary,informer,Combinational SOC,Comb.-SOC,,,,0.7711372445337474,127.24330216380102,0.000127243302163801,0.7712644878359113

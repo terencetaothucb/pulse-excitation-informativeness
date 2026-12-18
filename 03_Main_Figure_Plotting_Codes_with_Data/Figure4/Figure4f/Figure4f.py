@@ -32,7 +32,7 @@ from figure4_common import (
 )
 
 
-FIG_W_CM = 7.00
+FIG_W_CM = 7.60
 FIG_H_CM = 5.25
 OUT_STEM = "Figure4f"
 COMPOSITE_COLUMN = "Composite_score"
@@ -62,9 +62,9 @@ def plot(rows: Sequence[Dict[str, object]], out_dir: Path, fig_w_cm: float, fig_
     composite = np.asarray([float(r[COMPOSITE_COLUMN]) for r in ranked], dtype=float)
 
     fig = plt.figure(figsize=(cm_to_in(fig_w_cm), cm_to_in(fig_h_cm)), dpi=dpi)
-    ax_heat = fig.add_axes([0.1943, 0.2990, 0.2957, 0.5810])
-    cax = fig.add_axes([0.1943, 0.070, 0.2957, 0.026])
-    ax_bar = fig.add_axes([0.625, 0.274, 0.350, 0.606])
+    ax_heat = fig.add_axes([0.207, 0.2990, 0.2957, 0.5810])
+    cax = fig.add_axes([0.207, 0.085, 0.2957, 0.026])
+    ax_bar = fig.add_axes([0.588, 0.299, 0.345, 0.581])
 
     cmap = plt.get_cmap("YlGnBu")
     image = ax_heat.imshow(score_values, vmin=0, vmax=100, cmap=cmap, aspect="auto")
@@ -113,7 +113,7 @@ def plot(rows: Sequence[Dict[str, object]], out_dir: Path, fig_w_cm: float, fig_
     ax_bar.set_xlim(0, 112)
     ax_bar.set_xlabel("Composite score", labelpad=1, fontsize=7)
     ax_bar.grid(True, axis="x", color="#E8E8E8", lw=0.35)
-    ax_bar.invert_yaxis()
+    ax_bar.set_ylim(len(y) - 0.5, -0.5)
     ax_bar.tick_params(axis="x", length=2.0, width=0.6, pad=1.0)
     ax_bar.tick_params(axis="y", length=0)
     for yi, score, row in zip(y, composite, ranked):

@@ -22,7 +22,7 @@ import model as bench
 DEFAULT_LFP_MATERIALS = ["20Ah LFP", "35Ah LFP", "68Ah LFP"]
 VALID_SOCS_BY_MATERIAL = {
     "20Ah LFP": list(range(5, 80, 5)),
-    "35Ah LFP": list(range(5, 85 if os.getenv("FIGURE4_GRID") == "1" else 80, 5)),
+    "35Ah LFP": list(range(5, 80, 5)),
     "68Ah LFP": list(range(5, 80, 5)),
 }
 EXPERIMENT_RESULT_DIRS = {

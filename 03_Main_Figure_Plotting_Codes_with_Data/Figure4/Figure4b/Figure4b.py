@@ -95,11 +95,11 @@ def plot(rows: Sequence[Dict[str, object]], out_dir: Path, fig_w_cm: float, fig_
 
     for i, strategy in enumerate(FEATURE_ORDER):
         xpos = x + offsets[i]
-        means = [float(_find_row(bars, model, strategy)["mae"]) for model in MODEL_ORDER]
+        medians = [float(_find_row(bars, model, strategy)["mae"]) for model in MODEL_ORDER]
         errs = [float(_find_row(bars, model, strategy)["mae_std"]) for model in MODEL_ORDER]
         ax_mae.bar(
             xpos,
-            means,
+            medians,
             width=BAR_WIDTH * 0.88,
             color=FEATURE_COLORS[strategy],
             edgecolor="white",
@@ -107,7 +107,7 @@ def plot(rows: Sequence[Dict[str, object]], out_dir: Path, fig_w_cm: float, fig_
             label=strategy,
             zorder=2,
         )
-        ax_mae.errorbar(xpos, means, yerr=errs, fmt="none", ecolor="#606060", elinewidth=0.55, capsize=1.5, zorder=3)
+        ax_mae.errorbar(xpos, medians, yerr=errs, fmt="none", ecolor="#606060", elinewidth=0.55, capsize=1.5, zorder=3)
 
         for model_idx, model in enumerate(MODEL_ORDER):
             subset = [
@@ -160,7 +160,7 @@ def plot(rows: Sequence[Dict[str, object]], out_dir: Path, fig_w_cm: float, fig_
     ]
     legend_material = fig.legend(
         handles=material_handles,
-        title="Material points",
+        title="Cell format",
         loc="upper left",
         bbox_to_anchor=(0.790, 0.695),
         frameon=False,
@@ -189,11 +189,10 @@ def plot(rows: Sequence[Dict[str, object]], out_dir: Path, fig_w_cm: float, fig_
     ax_time.set_ylim(5e-6, 1.5)
     ax_time.yaxis.set_major_locator(LogLocator(base=10, numticks=7))
     ax_time.set_ylabel("Compute time (s, log-scale)", labelpad=2)
-    ax_time.set_xlabel("Model", labelpad=2)
     ax_time.grid(True, axis="y", which="both", color="#E8E8E8", lw=0.35)
     ax_time.tick_params(length=2.0, width=0.6, pad=1.2)
     ax_time.set_xticks(x)
-    ax_time.set_xticklabels([MODEL_LABELS[m] for m in MODEL_ORDER], fontsize=6.2, rotation=22, ha="center", rotation_mode="default")
+    ax_time.set_xticklabels([MODEL_LABELS[m] for m in MODEL_ORDER], fontsize=6.2, rotation=32, ha="center", rotation_mode="default")
 
     time_handles = [
         mpl.lines.Line2D([], [], marker="o", linestyle="None", markersize=4, markerfacecolor="white", markeredgecolor="#666666", label="Prediction"),

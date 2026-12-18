@@ -109,7 +109,9 @@ Each row below gives the number of conditions **per cell format**. The identifie
 | Group widths | `soc_crate` · 9 groups × 5 rates × 15 SOC levels | 675 |
 | Group SOC | `crate_width` · 10 groups × 5 rates × 10 widths | 500 |
 
-The default grid in Supplementary Note 2 covers 8,025 conditions across the three formats. To reproduce the conditions used in Figure 4, set `$env:FIGURE4_GRID = "1"` before launching both experiment scripts. This includes 80% SOC for 35 Ah cells, adding 50 single-PE, 50 rate-group and 45 width-group conditions. Figure 4a therefore has 8,170 points. For the common 5–75% grid, including Figure 5, use `$env:FIGURE4_GRID = "0"`.
+Figures 4 and 5 use the same 5% to 75% SOC grid (5 percentage point steps) for all three cell formats. Measurements outside this range remain in the source workbooks. Each format contributes 750 single-PE conditions, 750 C-rate combinations, 675 width combinations and 500 SOC combinations. Figure 4a uses all 8,025 linear regression results. Figure 4b and Figures 4f–g use 5,775 combinations per model (40,425 results across seven models). Figures 4c–e summarize the linear regression results for each combination group.
+
+For Figure 4, each condition contributes its median test MAE and the standard deviation of test MAE across seeds. Group summaries report the median of each statistic across conditions. Figure 4a reports the percentage reduction relative to the single-PE median for the same format. Figures 4f–g rescale the seven model medians for MAE, MAE standard deviation, inference time per sample and fitting time to 0–100 (lower is better before scaling). The respective weights are 4:2:2:1 and 1:1:1:1.
 
 The predefined SOC groups extend through 70%. The default 2,675 conditions per format give 267,500 evaluations per model and format over seeds 0–99. Each seed uses an 80/20 train/test split shared across models. The default models are linear regression, random forest, XGBoost, Gaussian process regression, MLP, Transformer and Informer. Set `MODELS=linear` for the linear comparisons. For combinations, the distributed tables use Qn and Q as matching keys. Check key uniqueness before using new datasets.
 
@@ -152,7 +154,7 @@ Run the panel scripts from the repository root.
 $fig = "03_Main_Figure_Plotting_Codes_with_Data"
 python "$fig/Figure1/Figure1a/Figure1a.py" --from_summary
 python "$fig/Figure2/Figure2b/Figure2b.py"
-python "$fig/Figure4/run_all_figure4.py"
+python "$fig/Figure4/run_all_figure4.py"  # Add --out_dir PATH to save all seven panels elsewhere.
 python "$fig/Figure5/Figure5a/Figure5a.py"
 ```
 

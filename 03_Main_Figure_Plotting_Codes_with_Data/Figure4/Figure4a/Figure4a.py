@@ -67,8 +67,6 @@ def _scatter_points(ax: plt.Axes, x: float, values: Sequence[float], color: str)
         return
     rng = np.random.default_rng(5)
     sample = np.asarray(values, dtype=float)
-    if len(sample) > 550:
-        sample = rng.choice(sample, size=550, replace=False)
     jitter = rng.normal(0.0, 0.050, size=len(sample))
     ax.scatter(
         np.full(len(sample), x) + jitter,
@@ -176,7 +174,7 @@ def plot(violin_rows: Sequence[Dict[str, object]], bubble_rows: Sequence[Dict[st
         y = MATERIAL_ORDER.index(str(row["material"]))
         std = float(row["combo_mae_std"])
         if std_max > std_min:
-            size = 22.0 + 110.0 * (std - std_min) / (std_max - std_min)
+            size = 14.0 + 69.0 * (std - std_min) / (std_max - std_min)
         else:
             size = 70.0
         improvement = float(row["mae_improvement_pct"])
@@ -186,11 +184,11 @@ def plot(violin_rows: Sequence[Dict[str, object]], bubble_rows: Sequence[Dict[st
     ax_bot.set_xlim(-0.65, len(FEATURE_ORDER) - 0.02)
     ax_bot.set_ylim(len(MATERIAL_ORDER) - 0.45, -0.55)
     ax_bot.set_xticks(range(len(FEATURE_ORDER)))
-    ax_bot.set_xticklabels([])
+    ax_bot.set_xticklabels(["C-rate", "Width", "SOC"], fontsize=6)
     ax_bot.set_yticks(range(len(MATERIAL_ORDER)))
     ax_bot.set_yticklabels([MATERIAL_SHORT[m] for m in MATERIAL_ORDER], fontsize=6)
     ax_bot.set_xlabel("")
-    ax_bot.set_ylabel("Material", labelpad=0.8, fontsize=7)
+    ax_bot.set_ylabel("")
     ax_bot.grid(True, color="#EAEAEA", lw=0.30)
     ax_bot.tick_params(length=1.5, width=0.50, pad=1.0)
     for spine in ax_bot.spines.values():
@@ -199,17 +197,16 @@ def plot(violin_rows: Sequence[Dict[str, object]], bubble_rows: Sequence[Dict[st
 
     legend_ax = fig.add_axes([0.765, 0.265, 0.210, 0.205])
     legend_ax.axis("off")
-    legend_ax.text(0.02, 0.96, "MAE std", ha="left", va="top", fontsize=6)
+    legend_ax.text(0.02, 0.96, "MAE SD", ha="left", va="top", fontsize=6)
     legend_values = np.linspace(std_min, std_max, 3)
     for i, std in enumerate(legend_values):
-        y_leg = 0.68 - i * 0.27
-        size = 8.0 + 38.0 * (float(std) - std_min) / (std_max - std_min) if std_max > std_min else 26.0
+        y_leg = 0.70 - i * 0.30
+        size = 14.0 + 69.0 * (float(std) - std_min) / (std_max - std_min) if std_max > std_min else 70.0
         legend_ax.scatter(0.24, y_leg, s=size, facecolor="#D9D9D9", edgecolor="#777777", linewidth=0.40)
         legend_ax.text(0.48, y_leg, f"{std:.3f}", ha="left", va="center", fontsize=6)
     legend_ax.set_xlim(0, 1)
     legend_ax.set_ylim(0, 1)
 
-    fig.text(0.455, 0.180, "Combinational feature strategy", ha="center", va="center", fontsize=7)
     cax = fig.add_axes([0.18, 0.105, 0.55, 0.035])
     sm = mpl.cm.ScalarMappable(norm=norm, cmap=cmap)
     sm.set_array([])

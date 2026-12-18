@@ -37,28 +37,28 @@ FIG_W_CM = 4.15
 FIG_H_CM = 3.81
 OUT_STEM = "Figure4c"
 GROUPS: Sequence[tuple[str, str, str, str]] = (
-    ("Figure4c", "c_rate_group", "C-Rate", "#72B7B2"),
-    ("Figure4d", "width_group", "Width", "#F28E2B"),
-    ("Figure4e", "soc_group", "SOC", "#59A14F"),
+    ("Figure4c", "c_rate_group", "C-rate groups", "#72B7B2"),
+    ("Figure4d", "width_group", "Width groups", "#F28E2B"),
+    ("Figure4e", "soc_group", "SOC groups", "#59A14F"),
 )
 PANEL_AXES = {
     "Figure4c": (0.32, 0.63),
-    "Figure4d": (0.54, 0.41),
+    "Figure4d": (0.56, 0.39),
     "Figure4e": (0.42, 0.53),
 }
 AX_BOTTOM = 0.17
 AX_HEIGHT = 0.73
 RIGHT_MARGIN = 0.05
-MAIN_WIDTH_EXTRA_CM = 0.40
+MAIN_WIDTH_EXTRA_CM = 0.65
 OUTER_RIGHT_EXTRA_CM = 0.12
 
 LABELS = {
-    "all_crates_05_10_15_20_25": "All C-Rate",
+    "all_crates_05_10_15_20_25": "All C-rates",
     "high_crates_20_25": "2.0/2.5C",
     "mid_crates_15_20": "1.5/2.0C",
     "mid_crates_10_15": "1.0/1.5C",
     "low_crates_05_10": "0.5/1.0C",
-    "all_widths": "All Width",
+    "all_widths": "All widths",
     "high_widths_1000_3000_5000": "1000/3000/5000 ms",
     "high_widths_1000_3000": "1000/3000 ms",
     "high_widths_3000_5000": "3000/5000 ms",
@@ -67,15 +67,15 @@ LABELS = {
     "low_widths_50_70_100": "50/70/100ms",
     "low_widths_30_50_70_100": "30/50/70/100ms",
     "low_widths_30_50_70": "30/50/70ms",
-    "all_socs": "All SOC",
+    "all_socs": "All SOCs",
     "high_socs_55_60_65_70": "55/60/65/70%",
     "high_socs_65_70": "65/70%",
     "mid_socs_35_40_45_50": "35/40/45/50%",
     "mid_socs_35_40": "35/40%",
     "mid_socs_45_50": "45/50%",
     "high_socs_55_60": "55/60%",
-    "low_socs_05_30": "5/30%",
-    "low_socs_05_20": "5/20%",
+    "low_socs_05_30": "5–30%",
+    "low_socs_05_20": "5–20%",
     "low_socs_05_10": "5/10%",
 }
 
@@ -133,13 +133,13 @@ def _draw_panel(rows: Sequence[Dict[str, object]], out_dir: Path, panel_name: st
         ax.hlines(yi, lo, hi, color=color, lw=0.75, alpha=0.90, zorder=1)
         ax.plot([lo, hi], [yi, yi], linestyle="None", marker="|", markersize=5.0, markeredgewidth=0.85, color="#111111", zorder=2)
         ax.scatter(mid, yi, s=10.0, color=color, edgecolor="#333333", linewidth=0.40, zorder=3)
-        ax.text(hi + 0.0016, yi, f"{mid:.3f}", ha="left", va="center", fontsize=7, clip_on=False)
+        ax.text(hi + 0.0016, yi, f"{mid:.4f}", ha="left", va="center", fontsize=7, clip_on=False)
 
     ax.set_title(title, fontsize=7, pad=3)
     ax.set_yticks(y)
     ax.set_yticklabels([_panel_label(r) for r in subset], fontsize=7)
     ax.set_ylim(len(subset) - 0.45, -0.55)
-    ax.set_xlim(0.0, 0.06)
+    ax.set_xlim(0.0, 0.07)
     ax.set_xticks([0.0, 0.03, 0.06])
     ax.xaxis.set_major_formatter(FuncFormatter(zero_trim))
     ax.set_xlabel("MAE", fontsize=7, labelpad=0.2)
@@ -156,9 +156,9 @@ def _draw_panel(rows: Sequence[Dict[str, object]], out_dir: Path, panel_name: st
         legend_ax = fig.add_axes(_scale_x_rect([0.055, 0.020, 0.35, 0.130], fig_w_cm, panel_fig_w_cm))
         legend_ax.axis("off")
         legend_ax.scatter(0.10, 0.72, s=10.0, color="#BDBDBD", edgecolor="#333333", linewidth=0.40, zorder=2)
-        legend_ax.text(0.22, 0.72, "Mean", ha="left", va="center", fontsize=7)
+        legend_ax.text(0.22, 0.72, "Median", ha="left", va="center", fontsize=7)
         legend_ax.plot([0.10], [0.22], linestyle="None", marker="|", markersize=5.0, markeredgewidth=0.85, color="#111111", zorder=2)
-        legend_ax.text(0.22, 0.22, "Std", ha="left", va="center", fontsize=7)
+        legend_ax.text(0.22, 0.22, "SD", ha="left", va="center", fontsize=7)
         legend_ax.set_xlim(0, 1)
         legend_ax.set_ylim(0, 1)
 
